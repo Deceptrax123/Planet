@@ -11,13 +11,18 @@ class CodexRPC:
         self.process = subprocess.Popen([binary, "app-server", "--listen", "stdio://"],
                                         stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                         stderr=subprocess.DEVNULL, cwd=cwd, env=env)
-        self.selector = selectors.DefaultSelector()
-        self.selector.register(self.process.stdout, selectors.EVENT_READ)
-        self.buffer = b""
-        self.sequence = 0
-        self.notifications = []
-        self.call("initialize", {"clientInfo": {"name": "personal-assistant-monitor", "version": "1.0.0"}, "capabilities": {"experimentalApi": True}})
-        self.send({"method": "initialized", "params": {}})
+        self.selector = None
+        try:
+            self.selector = selectors.DefaultSelector()
+            self.selector.register(self.process.stdout, selectors.EVENT_READ)
+            self.buffer = b""
+            self.sequence = 0
+            self.notifications = []
+            self.call("initialize", {"clientInfo": {"name": "personal-assistant-monitor", "version": "1.0.0"}, "capabilities": {"experimentalApi": True}})
+            self.send({"method": "initialized", "params": {}})
+        except BaseException:
+            self._cleanup()
+            raise
 
     def send(self, message):
         self.process.stdin.write(json.dumps(message).encode() + b"\n")
@@ -51,11 +56,35 @@ class CodexRPC:
             self.notifications.append(message)
         raise TimeoutError("Codex app-server RPC timed out")
 
-    def close(self):
-        self.selector.close()
-        self.process.terminate()
+    def _cleanup(self):
+        if self.selector is not None:
+            try:
+                self.selector.close()
+            except BaseException:
+                pass
+        for pipe in (self.process.stdin, self.process.stdout):
+            if pipe is not None:
+                try:
+                    pipe.close()
+                except BaseException:
+                    pass
+        try:
+            self.process.terminate()
+        except BaseException:
+            pass
         try:
             self.process.wait(timeout=10)
         except subprocess.TimeoutExpired:
-            self.process.kill()
-            self.process.wait()
+            try:
+                self.process.kill()
+            except BaseException:
+                pass
+            try:
+                self.process.wait()
+            except BaseException:
+                pass
+        except BaseException:
+            pass
+
+    def close(self):
+        self._cleanup()
