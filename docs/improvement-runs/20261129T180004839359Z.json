@@ -1,0 +1,269 @@
+{
+  "id": "20261129T180004839359Z",
+  "topic": "Evaluation harnesses and measurable routing changes",
+  "started": "2026-11-29T18:00:04+00:00",
+  "state": "running",
+  "base": "fffb922046e4d68a5f3b8e4d73ddb2a4fa7e553c",
+  "target": "app/assistant_mcp.py",
+  "verified": false,
+  "events": [
+    {
+      "at": "2026-11-29T18:00:04+00:00",
+      "kind": "evidence",
+      "title": "Public Planet source selected",
+      "body": "Evaluation harnesses and measurable routing changes\napp/assistant_mcp.py",
+      "actor": "Lab",
+      "model": "",
+      "url": "https://github.com/Deceptrax123/Planet/blob/fffb922046e4d68a5f3b8e4d73ddb2a4fa7e553c/app/assistant_mcp.py",
+      "provider": ""
+    },
+    {
+      "at": "2026-11-29T18:00:06+00:00",
+      "kind": "evidence",
+      "title": "SWE-bench",
+      "body": "Measure engineering work with executable repository tests.",
+      "actor": "Lab",
+      "model": "",
+      "url": "https://arxiv.org/abs/2310.06770",
+      "provider": ""
+    },
+    {
+      "at": "2026-11-29T18:00:08+00:00",
+      "kind": "evidence",
+      "title": "Related research from OpenAlex",
+      "body": "Power Systems Agent Benchmark: Executable Evaluation of AI Agents in Electric Power Engineering (2026) https://doi.org/10.48550/arxiv.2606.20950\nAgentic Harness Engineering: Observability-Driven Automatic Evolution of Coding-Agent Harnesses (2026) https://doi.org/10.48550/arxiv.2604.25850\nBeyond Executable Models: The Pufibara Agent Harness and the Modelica Agent Workflow Benchmark for Physical System Modeling (2026) https://doi.org/10.48550/arxiv.2608.23653",
+      "actor": "Lab",
+      "model": "",
+      "url": "",
+      "provider": ""
+    },
+    {
+      "at": "2026-11-29T18:00:20+00:00",
+      "kind": "team",
+      "title": "Selected teammates and models",
+      "body": "Lead seat: gpt-6.1-terra\nrouting evaluator · gpt-6.1-sol\nharness reviewer · gpt-6-astra",
+      "actor": "Ji Eun",
+      "model": "gpt-6-luna",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-11-29T18:00:32+00:00",
+      "kind": "team",
+      "title": "Selected teammates and models",
+      "body": "Lead seat: gpt-6.1-terra\nHarness · gpt-6.1-sol\nReviewer · gpt-6-luna",
+      "actor": "Ji An",
+      "model": "gpt-6.1-sol",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-11-29T18:00:42+00:00",
+      "kind": "proposal",
+      "title": "Make broker failures visible as tool errors",
+      "body": "In app/assistant_mcp.py, catch TimeoutError alongside ValueError and OSError around the broker request. A broker timeout currently can escape handle() and terminate the stdio server, interrupting later tool calls. Return the existing isError response so the client can report the failure and continue. This claim depends on the broker actually raising TimeoutError; the supplied facade alone does not establish that behavior.\nAdd a deterministic, network-free regression that mocks request to raise TimeoutError, verifies tools/call returns isError, then verifies a subsequent ping succeeds in the same server process.\nFalsified as a practical improvement if the broker cannot raise TimeoutError or already converts timeouts to a caught exception. Verify its public implementation before changing code. No live model defaults need to change.",
+      "actor": "Ji Eun",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-11-29T18:00:54+00:00",
+      "kind": "proposal",
+      "title": "Validate tool arguments as MCP tool errors",
+      "body": "Move argument schema validation inside the existing tools/call error handler. Currently invalid arguments raise a JSON-RPC error, while broker validation failures return an MCP result with isError=true. Consistent tool errors could make invalid calls easier for clients to handle; the supplied source alone does not establish that this improves routing.\nAdd an offline regression that calls handle with a known tool and invalid arguments, stubs request, and asserts isError=true and that request was not called. Also assert valid arguments reach the stub and an unknown tool still raises an error. Falsify the proposed benefit if representative clients already handle both error forms equivalently, or if the changed response breaks their expected protocol behavior.\nChanging the error envelope may affect clients that rely on JSON-RPC errors for invalid arguments. No test was executed; compatibility should be checked against the clients actually used.",
+      "actor": "Ji An",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-11-29T18:01:10+00:00",
+      "kind": "proposal",
+      "title": "Make broker timeout routing explicit",
+      "body": "Replace name.startswith('research_') with an explicit set of the six existing research tool names. Preserve their 130-second timeout and all other tools’ broker defaults. This prevents future tools from inheriting a long timeout solely through naming; it does not establish a current performance improvement.\nAdd an offline, table-driven test with request mocked and the pause-file check mocked false. Supply valid arguments for every registered tool; assert exactly one broker call, unchanged name/arguments, timeout=130 for the six research tools, and no timeout override otherwise. Register a temporary research_example tool and verify it receives the default timeout.\nLow: current routing and live model defaults remain unchanged. Falsified if any existing tool’s broker arguments or timeout changes, or if the temporary research_example still receives 130 seconds. Tests are proposed, not executed; only the supplied source was reviewed.",
+      "actor": "routing evaluator",
+      "model": "gpt-6.1-sol",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-11-29T18:01:33+00:00",
+      "kind": "proposal",
+      "title": "Add a deterministic MCP dispatch regression",
+      "body": "Add a table-driven test in tests/test_assistant.py for app/assistant_mcp.py, without changing production routing or model defaults. Falsifiable claim: every registered tool with valid arguments dispatches exactly once under its original name; research_* tools receive timeout=130, while other tools omit the timeout override. The supplied code supports this contract, but existing test coverage was not supplied.\nPatch assistant_mcp.request with a recording stub and patch the ESTOP existence check to false. Provide explicit valid arguments for each TOOLS entry and assert the exact call name, arguments, timeout keyword, and returned text decoded as JSON. Assert fixture names equal registered tool names so additions require coverage. Add cases showing invalid arguments and paused research_submit make zero broker calls. Run entirely offline. Any call mismatch, duplicate dispatch, or broker call in those rejection cases falsifies the claim.\nThis measures facade dispatch correctness, not model tool-selection quality or remote execution success. SWE-bench motivates executable repository evidence; the metadata-only literature leads establish no additional results. No tests were executed, and no production routing change is justified by the supplied evidence.",
+      "actor": "harness reviewer",
+      "model": "gpt-6-astra",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-11-29T18:01:49+00:00",
+      "kind": "proposal",
+      "title": "Add deterministic broker-routing regression tests",
+      "body": "Concrete change: add a table-driven test module for app/assistant_mcp.py, replacing request with a recording stub and controlling Path.exists for research_submit. Keep live routing and timeout defaults unchanged. The supplied source supports testing the existing contract, not changing its timeout policy.\nAssert each of the six research tools calls the broker exactly once with its name, unchanged valid arguments, and timeout=130. Assert each non-research tool calls it once without a timeout keyword. For research_submit, simulate ESTOP absent and present: absent dispatches; present returns isError=true with zero broker calls. Assert unknown tools and invalid arguments raise ValueError before dispatch. Stub broker ValueError and OSError and assert isError=true and error text limited to 300 characters. All fixtures are local; no broker, filesystem-state dependency, network, or model calls are needed. These assertions are falsified by any differing call count, arguments, timeout, or error result.\nTests are proposed, not executed. They establish facade dispatch behavior only; they cannot establish actual broker deadline enforcement or justify that 130 seconds is optimal. If the suite touches the real broker or depends on the host ESTOP state, its deterministic, network-free claim is false.",
+      "actor": "Harness",
+      "model": "gpt-6.1-sol",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-11-29T18:02:01+00:00",
+      "kind": "proposal",
+      "title": "Add deterministic contract tests for MCP argument validation",
+      "body": "The supplied code shows a concrete coverage opportunity: `_validate_schema` handles nested types, enums, numeric bounds, required fields, and extra properties, but no evaluation harness or tests are included to demonstrate those behaviors. Add a small table-driven regression for these branches and `handle()`’s malformed-params and unknown-tool errors. Keep tool definitions and runtime defaults unchanged. Measurable benefit: the tests pass or fail locally without network access and detect validation contract regressions. This is a coverage proposal, not a demonstrated production defect.\nUse fixed inputs to check valid nested arguments are accepted and invalid types, bounds, enum values, missing required fields, and extra properties raise `ValueError`; verify malformed params and unknown tools follow the current error path. No network or timing-dependent assertions.\nThe repository test suite may already cover these cases; the supplied excerpt does not include test files, so inspect existing coverage before adding duplicates. The proposal does not show that validation currently misroutes requests or that changing routing would improve outcomes. Falsified if existing tests already cover these contracts adequately, or if a test cannot distinguish the current behavior from the intended contract.",
+      "actor": "Reviewer",
+      "model": "gpt-6-luna",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-11-29T18:02:14+00:00",
+      "kind": "critique",
+      "title": "Prefer a deterministic dispatch regression; defer routing changes",
+      "body": "The harness reviewer and Harness proposals have the strongest evidence: the supplied facade defines a measurable dispatch contract, but does not establish a production routing defect. First inspect existing public tests to avoid duplication. Ji Eun’s timeout proposal is unsupported by the supplied broker implementation; moreover, Python’s TimeoutError is an OSError, which the facade already catches. Ji An’s error-envelope change may improve consistency, but needs evidence from actual clients and protocol compatibility. The explicit research-tool set prevents a hypothetical future naming issue while adding a maintenance obligation; no current misrouting is shown. The validation proposal is useful only where existing tests leave meaningful gaps.\nIf coverage is missing, mock request and the pause-file check in an offline, table-driven regression: verify each registered tool dispatches once with unchanged arguments, research tools receive timeout=130, other tools receive no override, and paused or invalid calls do not dispatch. Verify broker ValueError, OSError, and TimeoutError produce isError responses; test a later ping in the same process if testing server continuity. Compare existing coverage first. No tests were executed.\nThese tests measure facade behavior, not model selection, remote execution, or whether the timeout is optimal. No supplied evidence justifies changing production routing or live model defaults. The literature leads are metadata only and support no additional empirical claims.",
+      "actor": "Ji Eun",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-11-29T18:02:27+00:00",
+      "kind": "critique",
+      "title": "Favor a deterministic dispatch regression; defer routing changes",
+      "body": "The harness reviewer and Harness proposals best match the supplied evidence: they test the existing facade contract without claiming improved model routing. First inspect existing coverage to avoid duplication. Ji Eun’s proposed exception change is redundant in Python: TimeoutError is an OSError subclass and is already caught inside the broker request handler. Ji An’s error-envelope change has an unproven client benefit and a compatibility cost. The explicit research-tool set would change behavior for future names without evidence that prefix-based routing causes a problem. The validation proposal is useful only where existing tests leave meaningful gaps.\nUsing a recording request stub and a controlled pause-file check, exercise every registered tool with valid arguments; assert one call with unchanged arguments, timeout=130 for the six current research tools, and no timeout keyword for others. Assert invalid arguments and paused research_submit make no broker call. Separately assert a stubbed TimeoutError returns isError and a subsequent ping succeeds. Compare existing coverage before adding tests.\nThese tests measure facade behavior, not model tool selection, actual broker deadlines, or remote outcomes. No tests were run and no client compatibility or existing coverage was inspected. SWE-bench supports executable evaluation as a general approach, but the supplied material does not establish a measurable routing improvement.",
+      "actor": "Ji An",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-11-29T18:02:39+00:00",
+      "kind": "critique",
+      "title": "Test dispatch contracts before changing routing",
+      "body": "The supplied facade supports a deterministic regression, but no demonstrated routing defect. Prefer the Harness proposal: preserve current timeout routing and model defaults. Ji Eun’s proposed fix is redundant: Python TimeoutError subclasses OSError, which handle() already catches. Ji An changes the error contract without client evidence. The explicit research-tool set preserves current behavior but only addresses hypothetical future naming; adopt it only if timeout policy should be independent of names. The validation proposal is useful but less directly measures routing, and existing coverage is unknown.\nUse explicit valid fixtures for every registered tool, asserting fixture names equal tool names. Mock request and the pause-file check. Assert exactly one call with unchanged name and arguments, timeout=130 for the six research tools, and no override otherwise; decode and verify returned JSON. Assert invalid arguments and paused research_submit cause zero broker calls. Inject TimeoutError and assert the existing isError response, then verify ping succeeds. These exact assertions provide a decisive offline regression; no tests were executed.\nThis establishes facade dispatch behavior, not model selection quality, broker deadline enforcement, or optimal timeout length. Check existing public tests before adding duplicates. SWE-bench supports executable repository evaluation; metadata-only literature leads supply no evidence for a routing change.",
+      "actor": "routing evaluator",
+      "model": "gpt-6.1-sol",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-11-29T18:02:57+00:00",
+      "kind": "critique",
+      "title": "Prefer offline dispatch tests; timeout fix is redundant",
+      "body": "The strongest proposal is a deterministic facade contract harness with no production changes. Ji Eun’s premise is false for built-in TimeoutError: it subclasses OSError and is already caught. Ji An changes the error contract without demonstrated client benefit. Explicit timeout membership preserves current behavior but changes future naming policy without evidence that this is needed. The two dispatch proposals substantially overlap; consolidate them. Validation tests are useful if existing coverage is missing, which the supplied material cannot establish.\nUse explicit valid fixtures whose names exactly match TOOLS, a recording request stub, and a mocked pause check. Assert exactly one dispatch with unchanged arguments, timeout=130 for all six current research tools, and no timeout keyword otherwise. Assert invalid arguments and unknown tools raise ValueError without dispatch; paused research_submit returns isError without dispatch. Inject built-in TimeoutError and verify the existing handler returns isError, decisively refuting the proposed missing catch. Add targeted nested-validation cases if absent from existing tests. These are proposed offline repository tests; none were executed.\nThese tests measure facade dispatch and error contracts, not model selection, broker deadline enforcement, or remote success. A subsequent direct handle(ping) call alone does not establish stdio process survival. SWE-bench provides an executable-evaluation starting point; bibliographic metadata supplies no evidence of improvements here. Keep live model defaults and current routing unchanged pending stronger evidence.",
+      "actor": "harness reviewer",
+      "model": "gpt-6-astra",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-11-29T18:03:11+00:00",
+      "kind": "critique",
+      "title": "Preserve routing; test the facade contract offline",
+      "body": "Favor Harness and harness reviewer’s contract tests. No supplied evidence justifies a production routing change. Ji Eun’s defect claim is incorrect for built-in TimeoutError: it subclasses OSError and is already caught. Ji An’s envelope change needs client compatibility evidence. The routing evaluator’s explicit set changes future naming policy without demonstrating a current defect. Reviewer’s validation tests are useful but do not measure routing; existing coverage is unknown.\nUse explicit valid fixtures covering exactly all registered tools, a recording request stub, and a mocked pause-file check. Assert one dispatch with unchanged name and arguments; the six research tools receive exactly timeout=130, and others receive no timeout keyword. Assert paused research_submit returns isError with zero dispatches; unknown tools and invalid arguments raise ValueError with zero dispatches. Inject ValueError, OSError, and built-in TimeoutError: each must return isError with text capped at 300 characters, followed by a successful ping. Decode successful response text and compare it with the stub result. These exact assertions are decisive and require no network, elapsed-time checks, or live-default changes.\nProposed only; no tools or tests executed. Mocked calls establish timeout forwarding, not broker deadline enforcement, optimal timeout duration, model routing quality, or remote success. SWE-bench supports executable repository evaluation; metadata-only leads establish no additional findings. Check existing coverage before adding duplicate tests.",
+      "actor": "Harness",
+      "model": "gpt-6.1-sol",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-11-29T18:03:22+00:00",
+      "kind": "critique",
+      "title": "Prefer contract tests; no routing change is established",
+      "body": "The supplied source supports testing MCP validation and dispatch as existing contracts, but it does not demonstrate a routing defect or measurable routing improvement. The timeout proposal is explicitly conditional: this excerpt does not show whether `request()` raises `TimeoutError`. The explicit-name proposal preserves current behavior for registered tools, but a temporary `research_example` is not in `TOOLS`, so it cannot be dispatched through normal lookup; it does not establish a present defect. The error-envelope proposal changes protocol behavior without evidence that clients benefit. The two broad dispatch-test proposals overlap and should be consolidated. The validation-test proposal is a reasonable coverage task, contingent on checking existing tests to avoid \nDecisive offline test: mock `request`, exercise representative valid and invalid calls through `handle()`, and assert the current dispatch arguments, timeout keywords, and error paths. For the timeout claim, first inspect the public broker implementation; if it can raise `TimeoutError`, inject that exception and verify a subsequent request is still handled by the stdio loop. Do not infer coverage gaps from the excerpt alone; check the repository tests before adding cases.\nTests would measure facade contracts, not model tool selection or remote execution quality. No proposed production routing change has a demonstrated benefit from the supplied evidence. Bibliographic leads are metadata only and provide no results to support a change.",
+      "actor": "Reviewer",
+      "model": "gpt-6-luna",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-11-29T18:03:37+00:00",
+      "kind": "decision",
+      "title": "Test the existing MCP dispatch contract",
+      "body": "Proceed with one offline harness experiment. The supplied facade establishes a testable dispatch contract but does not demonstrate a routing defect. Preserve production routing and live model defaults. Built-in TimeoutError already subclasses OSError and is caught by the existing handler.\nFirst inspect public tests for existing coverage. If a meaningful gap remains, use explicit valid fixtures covering all registered tools, mock request and the pause-file check, and assert one dispatch with unchanged arguments, timeout=130 for the six research tools, and no timeout override for others. Assert invalid and paused calls do not dispatch, and that a mocked TimeoutError returns isError. Intentionally break timeout forwarding and confirm the regression fails. Run offline; no test has run yet.\nThis measures facade behavior, not model selection, actual broker deadline enforcement, or remote outcomes. Existing coverage is unknown.",
+      "actor": "Ji Eun",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex",
+      "disposition": "advanced"
+    },
+    {
+      "at": "2026-11-29T18:03:38+00:00",
+      "kind": "idea",
+      "title": "Make broker failures visible as tool errors",
+      "body": "The proposed timeout repair is redundant for built-in TimeoutError, which is already caught as OSError. The later recommendation supports the selected harness.",
+      "actor": "Ji Eun",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex",
+      "disposition": "rejected",
+      "author": "Ji Eun"
+    },
+    {
+      "at": "2026-11-29T18:03:39+00:00",
+      "kind": "idea",
+      "title": "Validate tool arguments as MCP tool errors",
+      "body": "Changing the error envelope needs evidence of client benefit and compatibility; the later recommendation aligns with the harness.",
+      "actor": "Ji Eun",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex",
+      "disposition": "deferred",
+      "author": "Ji An"
+    },
+    {
+      "at": "2026-11-29T18:03:40+00:00",
+      "kind": "idea",
+      "title": "Make broker timeout routing explicit",
+      "body": "An explicit timeout set addresses a hypothetical future naming issue without evidence of current misrouting; its dispatch assertions contribute to the harness.",
+      "actor": "Ji Eun",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex",
+      "disposition": "deferred",
+      "author": "routing evaluator"
+    },
+    {
+      "at": "2026-11-29T18:03:41+00:00",
+      "kind": "idea",
+      "title": "Add a deterministic MCP dispatch regression",
+      "body": "The proposed offline contract test has concrete assertions and a falsifiable broken-control check without changing production behavior.",
+      "actor": "Ji Eun",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex",
+      "disposition": "selected",
+      "author": "harness reviewer"
+    },
+    {
+      "at": "2026-11-29T18:03:42+00:00",
+      "kind": "idea",
+      "title": "Add deterministic broker-routing regression tests",
+      "body": "Its overlapping dispatch, pause, and error cases strengthen the selected contract harness.",
+      "actor": "Ji Eun",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex",
+      "disposition": "combined",
+      "author": "Harness"
+    },
+    {
+      "at": "2026-11-29T18:03:43+00:00",
+      "kind": "idea",
+      "title": "Add deterministic contract tests for MCP argument validation",
+      "body": "Validation cases are useful if existing public tests leave meaningful gaps, but they are less directly focused on dispatch.",
+      "actor": "Ji Eun",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex",
+      "disposition": "deferred",
+      "author": "Reviewer"
+    }
+  ],
+  "github": "",
+  "outcome": "",
+  "updated": "2026-11-29T18:03:43+00:00",
+  "nextFocus": "tests/test_assistant.py",
+  "decision": "advanced"
+}
