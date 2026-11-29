@@ -321,13 +321,23 @@
       "url": "",
       "provider": "openai-codex",
       "verdict": "approve"
+    },
+    {
+      "at": "2026-11-29T18:05:28+00:00",
+      "kind": "release",
+      "title": "Verified harness published",
+      "body": "The regression changes test code only.",
+      "actor": "Lab",
+      "model": "",
+      "url": "",
+      "provider": ""
     }
   ],
   "github": "https://github.com/Deceptrax123/Planet/tree/improvement/20261129T180004839359Z",
   "outcome": "The harness detected the intentional mutation, passed on the original, and both reviewers approved.",
-  "updated": "2026-11-29T18:05:24+00:00",
+  "updated": "2026-11-29T18:05:28+00:00",
   "nextFocus": "tests/test_assistant.py",
   "decision": "advanced",
-  "publishedCommit": "301f35b4e9976f1f98728c5e91b175e734ba3b1c",
+  "publishedCommit": "d41b59eda975ee9d36bea01866f52f8b862c7502",
   "candidateCommit": "7d68dd350bbb9b1b56e97391b4e4758b071c13ac"
 }
