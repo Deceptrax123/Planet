@@ -2,10 +2,10 @@
   "id": "20261129T180004839359Z",
   "topic": "Evaluation harnesses and measurable routing changes",
   "started": "2026-11-29T18:00:04+00:00",
-  "state": "running",
+  "state": "complete",
   "base": "fffb922046e4d68a5f3b8e4d73ddb2a4fa7e553c",
   "target": "app/assistant_mcp.py",
-  "verified": false,
+  "verified": true,
   "events": [
     {
       "at": "2026-11-29T18:00:04+00:00",
@@ -259,11 +259,75 @@
       "provider": "openai-codex",
       "disposition": "deferred",
       "author": "Reviewer"
+    },
+    {
+      "at": "2026-11-29T18:03:48+00:00",
+      "kind": "github",
+      "title": "Debate recorded on Planet",
+      "body": "",
+      "actor": "Lab",
+      "model": "",
+      "url": "https://github.com/Deceptrax123/Planet/tree/improvement/20261129T180004839359Z",
+      "provider": ""
+    },
+    {
+      "at": "2026-11-29T18:04:46+00:00",
+      "kind": "check",
+      "title": "Mutation control",
+      "body": "The new test failed on the control.\nRan 73 tests in 2.499s",
+      "actor": "Lab",
+      "model": "",
+      "url": "",
+      "provider": ""
+    },
+    {
+      "at": "2026-11-29T18:05:03+00:00",
+      "kind": "candidate",
+      "title": "Offline MCP dispatch contract with timeout mutation control",
+      "body": "Isolated candidate c_55c96df80b551e69509ff949",
+      "actor": "routing evaluator",
+      "model": "gpt-6.1-sol",
+      "url": "https://github.com/Deceptrax123/Planet/commit/7d68dd350bbb9b1b56e97391b4e4758b071c13ac",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-11-29T18:05:04+00:00",
+      "kind": "check",
+      "title": "Candidate regression suite passed",
+      "body": "Ran 73 tests in 2.916s\n# tests 32\n# pass 32\n# fail 0\nMAINTENANCE_CHECKS_PASSED",
+      "actor": "Lab",
+      "model": "",
+      "url": "",
+      "provider": ""
+    },
+    {
+      "at": "2026-11-29T18:05:14+00:00",
+      "kind": "review",
+      "title": "Approved",
+      "body": "The regression guards the existing dispatch contract: all six research tools receive timeout=130, other tools retain default calls, arguments remain unchanged, and invalid inputs and paused submissions never reach the broker. Removing timeout forwarding deterministically fails the research call assertions, detecting a meaningful loss of the documented research timeout budget. Broker imports and calls are mocked, so no network is needed. This verifies timeout forwarding, not actual broker deadline enforcement. Reported run outcomes were supplied, not independently verified; update the stale test docstring stating the tests were not run.",
+      "actor": "Ji An",
+      "model": "gpt-6.1-sol",
+      "url": "",
+      "provider": "openai-codex",
+      "verdict": "approve"
+    },
+    {
+      "at": "2026-11-29T18:05:24+00:00",
+      "kind": "review",
+      "title": "Approved",
+      "body": "The regression guards the existing dispatch contract: all six research tools receive timeout=130, other tools retain default forwarding, and validation and pause handling prevent broker calls where expected. Removing timeout forwarding meaningfully violates that contract and is detected by explicit mock assertions. Broker and Path mocks keep evaluation deterministic and offline. This verifies facade forwarding, not real timeout enforcement or SSH reliability. Update the stale docstring saying tests were not run to match the reported completed runs.",
+      "actor": "Sol reviewer",
+      "model": "gpt-6.1-sol",
+      "url": "",
+      "provider": "openai-codex",
+      "verdict": "approve"
     }
   ],
-  "github": "",
-  "outcome": "",
-  "updated": "2026-11-29T18:03:43+00:00",
+  "github": "https://github.com/Deceptrax123/Planet/tree/improvement/20261129T180004839359Z",
+  "outcome": "The harness detected the intentional mutation, passed on the original, and both reviewers approved.",
+  "updated": "2026-11-29T18:05:24+00:00",
   "nextFocus": "tests/test_assistant.py",
-  "decision": "advanced"
+  "decision": "advanced",
+  "publishedCommit": "301f35b4e9976f1f98728c5e91b175e734ba3b1c",
+  "candidateCommit": "7d68dd350bbb9b1b56e97391b4e4758b071c13ac"
 }
