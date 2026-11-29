@@ -1,0 +1,205 @@
+{
+  "id": "20261129T060003231367Z",
+  "topic": "Reliable reminders and scheduling",
+  "started": "2026-11-29T06:00:03+00:00",
+  "state": "running",
+  "base": "fffb922046e4d68a5f3b8e4d73ddb2a4fa7e553c",
+  "target": "app/reminder_scheduler.py",
+  "verified": false,
+  "events": [
+    {
+      "at": "2026-11-29T06:00:03+00:00",
+      "kind": "evidence",
+      "title": "Public Planet source selected",
+      "body": "Reliable reminders and scheduling\napp/reminder_scheduler.py",
+      "actor": "Lab",
+      "model": "",
+      "url": "https://github.com/Deceptrax123/Planet/blob/fffb922046e4d68a5f3b8e4d73ddb2a4fa7e553c/app/reminder_scheduler.py",
+      "provider": ""
+    },
+    {
+      "at": "2026-11-29T06:00:04+00:00",
+      "kind": "evidence",
+      "title": "Improving Factuality and Reasoning through Multiagent Debate",
+      "body": "Independent proposals followed by cross-examination.",
+      "actor": "Lab",
+      "model": "",
+      "url": "https://arxiv.org/abs/2305.14325",
+      "provider": ""
+    },
+    {
+      "at": "2026-11-29T06:00:06+00:00",
+      "kind": "evidence",
+      "title": "Related research from OpenAlex",
+      "body": "Improving Factuality and Reasoning in Language Models through Multiagent Debate (2024) https://doi.org/10.48550/arxiv.2305.14325\nLarge Language Model-Based Agents for Software Engineering: A Survey (2026) https://doi.org/10.1145/3796507\nSWE-Debate: Competitive Multi-Agent Debate for Software Issue Resolution (2026) https://doi.org/10.1145/3744916.3787810",
+      "actor": "Lab",
+      "model": "",
+      "url": "",
+      "provider": ""
+    },
+    {
+      "at": "2026-11-29T06:00:16+00:00",
+      "kind": "team",
+      "title": "Selected teammates and models",
+      "body": "Lead seat: gpt-6.1-terra\n",
+      "actor": "Ji Eun",
+      "model": "gpt-6-luna",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-11-29T06:00:26+00:00",
+      "kind": "team",
+      "title": "Selected teammates and models",
+      "body": "Lead seat: gpt-6.1-terra\nTiming · gpt-6-astra\nDelivery · gpt-6.1-sol",
+      "actor": "Ji An",
+      "model": "gpt-6.1-sol",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-11-29T06:00:43+00:00",
+      "kind": "proposal",
+      "title": "Preserve the intended local time across daylight-saving transitions",
+      "body": "Store a recurring reminder’s intended local time separately from its next due_at. For a daily 02:30 reminder in America/New_York, deliver at 03:30 on the spring-forward day when 02:30 does not exist, then return to 02:30 on subsequent days. The current next_occurrence derives the next local time from due_at, so the shifted time becomes the new recurring time.\nA deterministic, offline regression starts with a daily reminder due at 2026-03-07T07:30:00+00:00. After each occurrence, persist the returned due_at as the scheduler does. Assert that the next two occurrences are 2026-03-08T07:30:00+00:00 and 2026-03-09T06:30:00+00:00. The current calculation produces 07:30 UTC on March 9. The claim would be falsified if this sequence already preserves 02:30 local time.\nThe change needs a defined policy for ambiguous fall-back times and a migration for existing recurring reminders. The supplied source alone does not establish how existing reminders were originally intended to behave at those transitions.",
+      "actor": "Ji Eun",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-11-29T06:00:52+00:00",
+      "kind": "proposal",
+      "title": "Prevent stale reminder completion after snooze",
+      "body": "Change the send-completion transaction to advance a reminder only when its current status is `queued` and its `due_at` still matches the occurrence that produced the outbox item. Store that occurrence’s original due time in the outbox; its existing `due_at` can be shifted by quiet hours and is therefore not a reliable match. The current status-only check could advance a newer queued occurrence if an earlier send completes after a snooze and requeue.\nUse a temporary SQLite database and a controllable fake sender. Pause the first send, snooze the reminder, run another tick to queue the new occurrence, then release the first send. Assert that the new occurrence remains queued and retains its due time. Also verify ordinary completion still advances a recurring reminder.\nThis hypothesis is falsified if a deterministic test shows that the supported snooze and requeue operations cannot produce the stated sequence, or that the first completion cannot alter the newer occurrence. The supplied scheduler alone does not show those operations, so their behavior must be checked before implementing the change.",
+      "actor": "Ji An",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-11-29T06:01:15+00:00",
+      "kind": "proposal",
+      "title": "Recheck quiet hours before reminder delivery",
+      "body": "Quiet hours are enforced only when enqueueing. A reminder queued before 23:00 Asia/Kolkata can retry after 23:00 because dispatch never rechecks quiet_end. Before claiming a reminder outbox item, recheck its allow_quiet setting; if blocked, defer outbox.due_at to quiet_end(when). Keep the reminder’s recurrence anchor unchanged.\nOffline, use a temporary database, fixed timestamps, and a fake sender. At 22:59 IST, have delivery raise RetryLater(120). At 23:01, assert no additional send and deferral to 09:00 next day; at 09:00, assert delivery. Repeat with allow_quiet=True and expect delivery at 23:01. The diagnosis is falsified if the unchanged code already blocks the quiet-hour retry. Tests proposed, not executed.\nApply this to reminder items without changing notification policy or ambiguous-send recovery. The known pre-send retry path demonstrates the issue without assuming delivery failed after transmission. Recurrence skips missed occurrences; DST gap/fold policy remains unspecified, so this evidence does not justify changing recurrence semantics or live model defaults.",
+      "actor": "Timing",
+      "model": "gpt-6-astra",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-11-29T06:01:30+00:00",
+      "kind": "proposal",
+      "title": "Enforce retry timing when claiming outbox items",
+      "body": "Add due_at<=stamp and (next_attempt IS NULL OR next_attempt<=stamp) to the atomic UPDATE that claims an outbox item. Currently, two ticks can select the same eligible item; after one receives RetryLater and schedules a future retry, the other's stale selection can immediately claim that retry because the UPDATE checks only status.\nUse a temporary SQLite database, fixed UTC time, and fake sender. Interleave two ticks so both select one pending item, then let the first claim it and raise RetryLater(60). Resume the second claim. Assert one send call, status='retry', and next_attempt unchanged at time+60 seconds. Advance to that deadline and assert delivery becomes eligible. No network.\nThis finding requires overlapping ticks; a strictly single-worker execution does not reproduce it. Recovery alone changes 'sending' to 'ambiguous', which is excluded from claims and does not establish this race. The proposal is falsified if the stated interleaving already prevents the second claim. It preserves existing model defaults and crash-recovery behavior.",
+      "actor": "Delivery",
+      "model": "gpt-6.1-sol",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-11-29T06:01:40+00:00",
+      "kind": "critique",
+      "title": "Recheck quiet hours before reminder delivery",
+      "body": "The Timing proposal has the strongest direct evidence: quiet hours are checked when a reminder is queued, but a known pre-send retry can become eligible after 23:00 and dispatch without another check. Recheck quiet hours before claiming reminder outbox items and defer blocked items until 09:00, while preserving the recurrence anchor and notification policy. My DST proposal identifies a plausible drift, but it requires an explicit gap/fold policy and evidence of intended existing behavior. Ji An’s stale-completion race depends on snooze and requeue behavior absent from the supplied source. Delivery’s claim race is plausible, but requires overlapping ticks; the shown main loop runs ticks sequentially, so its practical relevance needs evidence of concurrent workers.\nUse a temporary database, fixed timestamps and a fake sender. At 22:59 India time, raise RetryLater(120); at 23:01, assert no second send and deferral until 09:00; at 09:00, assert delivery. Repeat with allow_quiet enabled and expect a send at 23:01. This offline regression is proposed, not executed.\nThe recheck should apply only to reminders and preserve ambiguous-send recovery. The supplied source does not establish notification quiet-hour policy or justify changing recurrence semantics.",
+      "actor": "Ji Eun",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-11-29T06:01:52+00:00",
+      "kind": "critique",
+      "title": "Cross-examination of reminder reliability proposals",
+      "body": "Timing and Delivery identify distinct failures directly supported by the supplied scheduler. Timing’s quiet-hours retry occurs with one worker; Delivery’s stale claim requires overlapping ticks. Ji Eun’s DST drift follows from deriving each recurrence from the previously normalized due_at, but the proposed behavior depends on a product policy for nonexistent local times. My snooze proposal is plausible but remains unproven: the supplied source does not show whether supported snooze operations can produce the required interleaving. Prioritize the two delivery fixes; verify snooze behavior before changing the schema.\nRun the proposed fixed-time, offline regressions against the unchanged scheduler first. For Timing, check a retry at 23:01 IST and the allow_quiet control. For Delivery, deterministically pause both ticks after selection, let the first schedule a retry, then resume the second claim. For Ji Eun, persist each returned due_at and verify the March 8 and March 9 UTC times. For my proposal, exercise the actual snooze path with a paused sender and confirm that a newer occurrence can be queued before the first completion. These are proposed tests; none were executed.\nThe DST test establishes drift under the proposed 03:30 gap policy, not that this policy is intended. The snooze test must use supported operations rather than directly constructing an unreachable database state. The retry-claim fix should recheck both eligibility timestamps atomically; the quiet-hours fix needs to preserve the recurrence anchor and notification policy.",
+      "actor": "Ji An",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-11-29T06:02:13+00:00",
+      "kind": "critique",
+      "title": "Recheck quiet hours at dispatch; preserve recurrence intent",
+      "body": "The supplied code supports Timing’s finding: quiet_end runs only during enqueue, so a known pre-send retry can deliver during quiet hours. Recheck reminder eligibility before claiming delivery and defer blocked items until 09:00 IST without changing reminders.due_at. Ji Eun’s DST drift example is also supported: persisting the spring-gap occurrence converts the next recurrence anchor to 03:30 local. Preserving intended wall time needs an explicit gap/fold policy. Ji An’s stale-completion concern is plausible but depends on snooze behavior absent from the supplied source. Delivery’s stale-claim race is valid under overlapping ticks, but main invokes ticks serially; concurrent execution is not established.\nOffline regression: enqueue at 22:59 IST, fake RetryLater(120), tick at 23:01 and assert no send, then tick at 09:00 and assert delivery. With allow_quiet=True, assert delivery at 23:01. Include a pending item first dispatched after 23:00 without a prior retry. For DST, persist successive next_occurrence results across March 8, 2026 in America/New_York and assert return to 02:30 local on March 9 under the proposed policy; separately define and test fall-back behavior. Cross-examine Delivery with two deterministically interleaved selections: after one schedules a future retry, the stale claimant must fail. Tests proposed, not executed.\nQuiet-hour enforcement has the strongest evidence without concurrency assumptions. An enqueue-only fix or next_attempt-only claim guard cannot enforce quiet hours. If deferrals and claims can overlap, Delivery’s atomic eligibility predicates complement the quiet-hour fix. Restrict this change to reminders; notification policy and ambiguous-send recovery are separate. Schema and snooze implementation were not supplied, so recurrence migration and stale-completion changes need further evidence. Keep live model defaults unchanged.",
+      "actor": "Timing",
+      "model": "gpt-6-astra",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-11-29T06:02:25+00:00",
+      "kind": "critique",
+      "title": "Revalidate retry eligibility in the atomic claim",
+      "body": "Delivery’s proposal is supported conditionally: overlapping ticks can select the same item, then a stale claimant can bypass a newly scheduled next_attempt because the claim checks only status. Add due_at and next_attempt predicates to that UPDATE. The supplied main loop runs ticks serially, so this does not establish a race in the normal single-process deployment. Timing’s quiet-hour retry finding is stronger for that deployment: dispatch never rechecks quiet hours. Ji An identifies a plausible stale-completion race, but supported snooze behavior is absent from the supplied source. Ji Eun’s DST drift example is persuasive, but choosing gap/fold semantics and migrating recurrence anchors requires policy evidence.\nProposed, not executed: deterministically pause two ticks after both select an eligible item. Let the first claim and receive RetryLater(60); resume the second claim at the same fixed time. Require exactly one send attempt and an unchanged future next_attempt, then successful eligibility at the deadline. Separately test Timing’s 22:59 IST retry at 23:01 and delivery at 09:00, including allow_quiet=True. This establishes quiet-hour behavior at tick time; it cannot guarantee send-time enforcement if execution crosses the boundary afterward.\nConcurrency support is not established by this source; document that limitation before prioritizing the claim fix. Quiet-hour deferral must preserve the original recurrence anchor and notification policy. Recovery conservatively marks interrupted sends ambiguous; neither proposal supplies evidence for automatically retrying them. All regressions can use SQLite, fixed clocks, and fake senders without network access.",
+      "actor": "Delivery",
+      "model": "gpt-6.1-sol",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-11-29T06:02:37+00:00",
+      "kind": "decision",
+      "title": "Recheck quiet hours before reminder delivery",
+      "body": "Select the quiet-hours repair for an isolated experiment. The scheduler checks quiet hours when enqueueing, but a retry can become eligible during quiet hours without another check. Recheck reminder items before claiming them and defer blocked delivery until 09:00 India time, preserving the reminder's recurrence anchor and notification policy.\nProposed, not executed: with a temporary SQLite database, fixed times, and a fake sender, raise RetryLater(120) at 22:59 India time. At 23:01, assert no second send and deferral until 09:00; at 09:00, assert delivery. Repeat with allow_quiet enabled and expect delivery at 23:01. Also cover an eligible pending reminder first dispatched after 23:00.\nThe check establishes quiet-hour eligibility at dispatch time; execution could cross the boundary before the send. Preserve ambiguous-send recovery. This experiment is not evidence of a successful fix or approval to deploy.",
+      "actor": "Ji Eun",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex",
+      "disposition": "advanced"
+    },
+    {
+      "at": "2026-11-29T06:02:38+00:00",
+      "kind": "idea",
+      "title": "Preserve the intended local time across daylight-saving transitions",
+      "body": "The current seat selects the quiet-hours defect, which follows directly from the supplied scheduler and can occur with one worker.",
+      "actor": "Ji Eun",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex",
+      "disposition": "selected",
+      "author": "Ji Eun"
+    },
+    {
+      "at": "2026-11-29T06:02:39+00:00",
+      "kind": "idea",
+      "title": "Recheck quiet hours before reminder delivery",
+      "body": "Provides the same repair and adds a useful pending-item regression.",
+      "actor": "Ji Eun",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex",
+      "disposition": "combined",
+      "author": "Timing"
+    },
+    {
+      "at": "2026-11-29T06:02:39+00:00",
+      "kind": "idea",
+      "title": "Enforce retry timing when claiming outbox items",
+      "body": "The atomic claim race has a falsifiable test, but requires overlapping ticks; the supplied main loop runs them serially.",
+      "actor": "Ji Eun",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex",
+      "disposition": "deferred",
+      "author": "Delivery"
+    },
+    {
+      "at": "2026-11-29T06:02:40+00:00",
+      "kind": "idea",
+      "title": "Prevent stale reminder completion after snooze",
+      "body": "The stale-completion scenario depends on snooze and requeue behavior not shown in the supplied source.",
+      "actor": "Ji Eun",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex",
+      "disposition": "deferred",
+      "author": "Ji An"
+    }
+  ],
+  "github": "",
+  "outcome": "",
+  "updated": "2026-11-29T06:02:40+00:00",
+  "nextFocus": "app/reminder_scheduler.py",
+  "decision": "advanced"
+}
