@@ -2,7 +2,7 @@
   "id": "20261130T000004787539Z",
   "topic": "Improvement proposal for tests/test_assistant.py",
   "started": "2026-11-30T00:00:04+00:00",
-  "state": "running",
+  "state": "rejected",
   "base": "fffb922046e4d68a5f3b8e4d73ddb2a4fa7e553c",
   "target": "tests/test_assistant.py",
   "verified": false,
@@ -195,11 +195,86 @@
       "provider": "openai-codex",
       "disposition": "deferred",
       "author": "Proposer"
+    },
+    {
+      "at": "2026-11-30T00:02:44+00:00",
+      "kind": "github",
+      "title": "Debate recorded on Planet",
+      "body": "",
+      "actor": "Lab",
+      "model": "",
+      "url": "https://github.com/Deceptrax123/Planet/tree/improvement/20261130T000004787539Z",
+      "provider": ""
+    },
+    {
+      "at": "2026-11-30T00:03:20+00:00",
+      "kind": "check",
+      "title": "Mutation control",
+      "body": "The new test failed on the control.\nRan 69 tests in 3.796s",
+      "actor": "Lab",
+      "model": "",
+      "url": "",
+      "provider": ""
+    },
+    {
+      "at": "2026-11-30T00:03:34+00:00",
+      "kind": "candidate",
+      "title": "Detect duplicate sender invocation after an ambiguous failure",
+      "body": "Isolated candidate c_0fa8345e1c9eb59b2632d1d7",
+      "actor": "Proposer",
+      "model": "gpt-6.1-sol",
+      "url": "https://github.com/Deceptrax123/Planet/commit/19bf6d3ce6ff1fae336d6e7351ca7b67051445f5",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-11-30T00:03:35+00:00",
+      "kind": "check",
+      "title": "Candidate regression suite passed",
+      "body": "Ran 69 tests in 3.102s\n# tests 32\n# pass 32\n# fail 0\nMAINTENANCE_CHECKS_PASSED",
+      "actor": "Lab",
+      "model": "",
+      "url": "",
+      "provider": ""
+    },
+    {
+      "at": "2026-11-30T00:03:44+00:00",
+      "kind": "review",
+      "title": "Requested changes",
+      "body": "The regression adds a useful assertion: the existing ambiguous-failure scenario must invoke transport exactly once across two ticks. However, the mutation merely inserts an extra direct sender call into the test itself. Detecting that call does not demonstrate protection against a scheduler defect. Use an intentional scheduler mutation that retries an ambiguous send on the second tick; assert one transport invocation alongside status='ambiguous' and attempts=1. The reported runs establish sensitivity to the inserted call, but do not establish meaningful mutation coverage.",
+      "actor": "Ji An",
+      "model": "gpt-6.1-sol",
+      "url": "",
+      "provider": "openai-codex",
+      "verdict": "request_changes"
+    },
+    {
+      "at": "2026-11-30T00:03:53+00:00",
+      "kind": "review",
+      "title": "Requested changes",
+      "body": "The regression checks a useful invariant: the existing ambiguous-failure scenario invokes transport exactly once. However, the mutation merely adds a direct test-only transport call; it does not alter scheduler behavior. Its failure demonstrates call counting, not detection of a meaningful retry defect. Prefer counting calls inside the original scenario and validating against a scheduler mutation that retries an ambiguous send on the second tick. The reported runs support only the narrower claim; no production change is justified.",
+      "actor": "Sol reviewer",
+      "model": "gpt-6.1-sol",
+      "url": "",
+      "provider": "openai-codex",
+      "verdict": "request_changes"
+    },
+    {
+      "at": "2026-11-30T00:03:54+00:00",
+      "kind": "outcome",
+      "title": "Idea rejected",
+      "body": "A reviewer requested changes after the candidate passed its tests.",
+      "actor": "Lab",
+      "model": "",
+      "url": "",
+      "provider": "",
+      "disposition": "rejected"
     }
   ],
-  "github": "",
-  "outcome": "",
-  "updated": "2026-11-30T00:02:39+00:00",
+  "github": "https://github.com/Deceptrax123/Planet/tree/improvement/20261130T000004787539Z",
+  "outcome": "A reviewer requested changes after the candidate passed its tests.",
+  "updated": "2026-11-30T00:03:54+00:00",
   "nextFocus": "tests/test_assistant.py",
-  "decision": "advanced"
+  "decision": "advanced",
+  "publishedCommit": "853016a3ee335e6dbc2825e0e221a64709da159e",
+  "candidateCommit": "19bf6d3ce6ff1fae336d6e7351ca7b67051445f5"
 }
