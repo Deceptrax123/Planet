@@ -2,10 +2,10 @@
   "id": "20261130T120004182019Z",
   "topic": "Reliable reminders and scheduling",
   "started": "2026-11-30T12:00:04+00:00",
-  "state": "running",
+  "state": "complete",
   "base": "fffb922046e4d68a5f3b8e4d73ddb2a4fa7e553c",
   "target": "app/reminder_scheduler.py",
-  "verified": false,
+  "verified": true,
   "events": [
     {
       "at": "2026-11-30T12:00:04+00:00",
@@ -249,11 +249,75 @@
       "provider": "openai-codex",
       "disposition": "selected",
       "author": "Delivery"
+    },
+    {
+      "at": "2026-11-30T12:07:12+00:00",
+      "kind": "github",
+      "title": "Debate recorded on Planet",
+      "body": "",
+      "actor": "Lab",
+      "model": "",
+      "url": "https://github.com/Deceptrax123/Planet/tree/improvement/20261130T120004182019Z",
+      "provider": ""
+    },
+    {
+      "at": "2026-11-30T12:08:11+00:00",
+      "kind": "check",
+      "title": "Baseline regression control",
+      "body": "The new test failed on the control.\nRan 69 tests in 3.417s",
+      "actor": "Lab",
+      "model": "",
+      "url": "",
+      "provider": ""
+    },
+    {
+      "at": "2026-11-30T12:08:28+00:00",
+      "kind": "candidate",
+      "title": "Revalidate outbox timing during the atomic claim",
+      "body": "Isolated candidate c_80e323693d641422aebab070",
+      "actor": "Delivery",
+      "model": "gpt-6-astra",
+      "url": "https://github.com/Deceptrax123/Planet/commit/3f82978af73ec3e40a27a30f5ffed54d5c21b02a",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-11-30T12:08:29+00:00",
+      "kind": "check",
+      "title": "Candidate regression suite passed",
+      "body": "Ran 69 tests in 3.082s\n# tests 32\n# pass 32\n# fail 0\nMAINTENANCE_CHECKS_PASSED",
+      "actor": "Lab",
+      "model": "",
+      "url": "",
+      "provider": ""
+    },
+    {
+      "at": "2026-11-30T12:08:40+00:00",
+      "kind": "review",
+      "title": "Approved",
+      "body": "The claim now atomically rechecks delivery and retry deadlines, preventing a stale selection from bypassing a newly committed backoff. The deterministic, offline regression meaningfully reproduces that interleaving: the original code sends prematurely; the candidate preserves one attempt until the deadline and sends exactly at it. The due_at guard is sensible but is not independently covered by this test. Assessment is based on the supplied code and reported runs; no tools were used.",
+      "actor": "Ji An",
+      "model": "gpt-6.1-sol",
+      "url": "",
+      "provider": "openai-codex",
+      "verdict": "approve"
+    },
+    {
+      "at": "2026-11-30T12:08:51+00:00",
+      "kind": "review",
+      "title": "Approved",
+      "body": "The atomic claim now rechecks delivery eligibility, preventing a stale selection from bypassing a newly committed retry deadline. The offline regression meaningfully reproduces that interleaving, verifies no premature send or attempt increment, and confirms delivery exactly at the deadline. The due_at guard is sensible but not separately exercised. Assessment is based on the supplied code and reported test outcomes.",
+      "actor": "Sol reviewer",
+      "model": "gpt-6.1-sol",
+      "url": "",
+      "provider": "openai-codex",
+      "verdict": "approve"
     }
   ],
-  "github": "",
-  "outcome": "",
-  "updated": "2026-11-30T12:07:07+00:00",
+  "github": "https://github.com/Deceptrax123/Planet/tree/improvement/20261130T120004182019Z",
+  "outcome": "The original failed the new regression, the candidate passed, and both reviewers approved.",
+  "updated": "2026-11-30T12:08:51+00:00",
   "nextFocus": "app/reminder_scheduler.py",
-  "decision": "advanced"
+  "decision": "advanced",
+  "publishedCommit": "36aac851afd8cb8bb263498dcf13abf30e81d360",
+  "candidateCommit": "3f82978af73ec3e40a27a30f5ffed54d5c21b02a"
 }
