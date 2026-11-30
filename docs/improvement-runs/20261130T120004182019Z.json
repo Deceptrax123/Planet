@@ -311,13 +311,35 @@
       "url": "",
       "provider": "openai-codex",
       "verdict": "approve"
+    },
+    {
+      "at": "2026-11-30T12:08:56+00:00",
+      "kind": "release",
+      "title": "Release queued",
+      "body": "The broker waits for both gateways to be idle.",
+      "actor": "Lab",
+      "model": "",
+      "url": "",
+      "provider": ""
+    },
+    {
+      "at": "2026-11-30T12:18:59+00:00",
+      "kind": "release",
+      "title": "Release state: failed",
+      "body": "",
+      "actor": "Lab",
+      "model": "",
+      "url": "",
+      "provider": ""
     }
   ],
   "github": "https://github.com/Deceptrax123/Planet/tree/improvement/20261130T120004182019Z",
   "outcome": "The original failed the new regression, the candidate passed, and both reviewers approved.",
-  "updated": "2026-11-30T12:08:51+00:00",
+  "updated": "2026-11-30T12:18:59+00:00",
   "nextFocus": "app/reminder_scheduler.py",
   "decision": "advanced",
-  "publishedCommit": "36aac851afd8cb8bb263498dcf13abf30e81d360",
-  "candidateCommit": "3f82978af73ec3e40a27a30f5ffed54d5c21b02a"
+  "publishedCommit": "6940d79996eabb7849cab364268234efa4caf9ee",
+  "candidateCommit": "3f82978af73ec3e40a27a30f5ffed54d5c21b02a",
+  "releaseCandidate": "c_80e323693d641422aebab070",
+  "releaseState": "failed"
 }
