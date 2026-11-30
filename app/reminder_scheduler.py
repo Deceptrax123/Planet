@@ -119,7 +119,7 @@ class Scheduler:
                         db.execute("UPDATE outbox SET status='cancelled',last_error='Proactive alert expired before eligible delivery' WHERE id=? AND status IN ('pending','retry')", (item["id"],))
                         continue
             with self.store.connect() as db:
-                claimed = db.execute("UPDATE outbox SET status='sending',attempts=attempts+1 WHERE id=? AND status IN ('pending','retry')", (item["id"],)).rowcount
+                claimed = db.execute("UPDATE outbox SET status='sending',attempts=attempts+1 WHERE id=? AND status IN ('pending','retry') AND due_at<=? AND (next_attempt IS NULL OR next_attempt<=?)", (item["id"], stamp, stamp)).rowcount
             if not claimed:
                 continue
             try:
