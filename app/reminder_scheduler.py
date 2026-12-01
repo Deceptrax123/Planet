@@ -119,6 +119,19 @@ class Scheduler:
                         db.execute("UPDATE outbox SET status='cancelled',last_error='Proactive alert expired before eligible delivery' WHERE id=? AND status IN ('pending','retry')", (item["id"],))
                         continue
             with self.store.connect() as db:
+                db.execute("BEGIN IMMEDIATE")
+                current = db.execute("SELECT * FROM outbox WHERE id=? AND status IN ('pending','retry') AND due_at<=? AND (next_attempt IS NULL OR next_attempt<=?)", (item["id"], stamp, stamp)).fetchone()
+                if current is None:
+                    continue
+                if current["reminder_id"]:
+                    reminder = db.execute("SELECT status,allow_quiet FROM reminders WHERE id=?", (current["reminder_id"],)).fetchone()
+                    if reminder is None or reminder["status"] != "queued":
+                        continue
+                    end = quiet_end(when, reminder["allow_quiet"])
+                    if end > when:
+                        db.execute("UPDATE outbox SET due_at=? WHERE id=?", (end.isoformat(), current["id"]))
+                        continue
+                item = current
                 claimed = db.execute("UPDATE outbox SET status='sending',attempts=attempts+1 WHERE id=? AND status IN ('pending','retry')", (item["id"],)).rowcount
             if not claimed:
                 continue
