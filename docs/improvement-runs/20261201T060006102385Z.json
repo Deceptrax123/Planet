@@ -2,10 +2,10 @@
   "id": "20261201T060006102385Z",
   "topic": "Reliable Codex app-server diagnostics",
   "started": "2026-12-01T06:00:06+00:00",
-  "state": "running",
+  "state": "complete",
   "base": "fffb922046e4d68a5f3b8e4d73ddb2a4fa7e553c",
   "target": "app/codex_rpc.py",
-  "verified": false,
+  "verified": true,
   "events": [
     {
       "at": "2026-12-01T06:00:06+00:00",
@@ -259,11 +259,75 @@
       "provider": "openai-codex",
       "disposition": "combined",
       "author": "regression"
+    },
+    {
+      "at": "2026-12-01T06:05:08+00:00",
+      "kind": "github",
+      "title": "Debate recorded on Planet",
+      "body": "",
+      "actor": "Lab",
+      "model": "",
+      "url": "https://github.com/Deceptrax123/Planet/tree/improvement/20261201T060006102385Z",
+      "provider": ""
+    },
+    {
+      "at": "2026-12-01T06:05:56+00:00",
+      "kind": "check",
+      "title": "Baseline regression control",
+      "body": "The new test failed on the control.\nRan 73 tests in 3.705s",
+      "actor": "Lab",
+      "model": "",
+      "url": "",
+      "provider": ""
+    },
+    {
+      "at": "2026-12-01T06:06:14+00:00",
+      "kind": "candidate",
+      "title": "Preserve handshake errors while cleaning up resources",
+      "body": "Isolated candidate c_078c28270044c9a1b60eddc2",
+      "actor": "regression",
+      "model": "gpt-6.1-terra",
+      "url": "https://github.com/Deceptrax123/Planet/commit/f4708ffd1ac34ffc6e0e58cdb575a374c362da78",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-01T06:06:14+00:00",
+      "kind": "check",
+      "title": "Candidate regression suite passed",
+      "body": "Ran 73 tests in 3.306s\n# tests 32\n# pass 32\n# fail 0\nMAINTENANCE_CHECKS_PASSED",
+      "actor": "Lab",
+      "model": "",
+      "url": "",
+      "provider": ""
+    },
+    {
+      "at": "2026-12-01T06:06:27+00:00",
+      "kind": "review",
+      "title": "Approved",
+      "body": "The candidate improves handshake failure handling: it attempts selector closure and process termination/reaping while preserving the original exception. The regression is meaningful and deterministic, covering both handshake failures, cleanup failure, timeout escalation, and successful initialization without premature cleanup. The original implementation would fail the failure-path assertions. Scope remains limited: failures during selector creation/registration and explicit pipe closure are not addressed. Test execution is reported by the supplied evidence, not independently verified.",
+      "actor": "Ji An",
+      "model": "gpt-6.1-sol",
+      "url": "",
+      "provider": "openai-codex",
+      "verdict": "approve"
+    },
+    {
+      "at": "2026-12-01T06:06:41+00:00",
+      "kind": "review",
+      "title": "Approved",
+      "body": "The change improves handshake failure handling: it attempts selector and child-process cleanup while preserving the original exception. Nested finally blocks ensure selector-close or terminate failures do not skip waiting, and timeout triggers kill and reap. The deterministic, network-free regression meaningfully covers both handshake failure points, cleanup failure, timeout escalation, and successful initialization. The original implementation would fail the cleanup assertions. Coverage could additionally exercise terminate/kill failures and cleanup during KeyboardInterrupt; these are nonblocking gaps. Failures before the handshake try block remain outside this fix.",
+      "actor": "Sol reviewer",
+      "model": "gpt-6.1-sol",
+      "url": "",
+      "provider": "openai-codex",
+      "verdict": "approve"
     }
   ],
-  "github": "",
-  "outcome": "",
-  "updated": "2026-12-01T06:05:01+00:00",
+  "github": "https://github.com/Deceptrax123/Planet/tree/improvement/20261201T060006102385Z",
+  "outcome": "The original failed the new regression, the candidate passed, and both reviewers approved.",
+  "updated": "2026-12-01T06:06:41+00:00",
   "nextFocus": "app/codex_rpc.py",
-  "decision": "advanced"
+  "decision": "advanced",
+  "publishedCommit": "8c67c01f4f0bdf7756825415607283808a3c7ba7",
+  "candidateCommit": "f4708ffd1ac34ffc6e0e58cdb575a374c362da78"
 }
