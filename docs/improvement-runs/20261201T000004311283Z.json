@@ -1,0 +1,269 @@
+{
+  "id": "20261201T000004311283Z",
+  "topic": "Improvement proposal for tests/test_whatsapp.py",
+  "started": "2026-12-01T00:00:04+00:00",
+  "state": "running",
+  "base": "fffb922046e4d68a5f3b8e4d73ddb2a4fa7e553c",
+  "target": "tests/test_whatsapp.py",
+  "verified": false,
+  "events": [
+    {
+      "at": "2026-12-01T00:00:04+00:00",
+      "kind": "evidence",
+      "title": "Public Planet source selected",
+      "body": "Improvement proposal for tests/test_whatsapp.py\ntests/test_whatsapp.py",
+      "actor": "Lab",
+      "model": "",
+      "url": "https://github.com/Deceptrax123/Planet/blob/fffb922046e4d68a5f3b8e4d73ddb2a4fa7e553c/tests/test_whatsapp.py",
+      "provider": ""
+    },
+    {
+      "at": "2026-12-01T00:00:05+00:00",
+      "kind": "evidence",
+      "title": "Improving Factuality and Reasoning through Multiagent Debate",
+      "body": "Independent proposals followed by cross-examination.",
+      "actor": "Lab",
+      "model": "",
+      "url": "https://arxiv.org/abs/2305.14325",
+      "provider": ""
+    },
+    {
+      "at": "2026-12-01T00:00:11+00:00",
+      "kind": "evidence",
+      "title": "Related research from OpenAlex",
+      "body": "Improving Factuality and Reasoning in Language Models through Multiagent Debate (2024) https://doi.org/10.48550/arxiv.2305.14325\nLarge Language Model-Based Agents for Software Engineering: A Survey (2026) https://doi.org/10.1145/3796507\nSWE-Debate: Competitive Multi-Agent Debate for Software Issue Resolution (2026) https://doi.org/10.1145/3744916.3787810",
+      "actor": "Lab",
+      "model": "",
+      "url": "",
+      "provider": ""
+    },
+    {
+      "at": "2026-12-01T00:00:25+00:00",
+      "kind": "team",
+      "title": "Selected teammates and models",
+      "body": "Lead seat: gpt-6.1-terra\ntest-reviewer · gpt-6.1-sol\ndebate-critic · gpt-6-astra",
+      "actor": "Ji Eun",
+      "model": "gpt-6-luna",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-01T00:00:36+00:00",
+      "kind": "team",
+      "title": "Selected teammates and models",
+      "body": "Lead seat: gpt-6.1-sol\nProbe · gpt-6-luna\nCritic · gpt-6-astra",
+      "actor": "Ji An",
+      "model": "gpt-6.1-sol",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-01T00:00:47+00:00",
+      "kind": "proposal",
+      "title": "Verify migrated outbox delivery channels",
+      "body": "Extend test_preexisting_reminder_and_outbox_migrate_to_discord to assert that the migrated outbox row also has delivery_channel='discord'. The test removes that column from both tables but currently checks only the reminder, leaving the outbox migration unverified.\nCreate a preexisting reminder and outbox row, remove both delivery_channel columns as the existing test does, reopen the store, and assert that both rows default to Discord. The test is deterministic and requires no network.\nThe supplied test does not establish whether add_reminder creates an outbox row at that point; the regression must arrange one using the existing store API or a fixture. The proposal is falsified if the migrated outbox is never used for routing, or if an existing deterministic test already verifies its channel migration.",
+      "actor": "Ji Eun",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-01T00:01:02+00:00",
+      "kind": "proposal",
+      "title": "Verify that ambiguous-send errors redact transport details",
+      "body": "Strengthen test_post_timeout_is_ambiguous_and_contains_no_credentials: capture the raised RuntimeError, assert its message contains 'unconfirmed', and assert it excludes a synthetic private-detail sentinel supplied in TimeoutError. The existing test checks only 'unconfirmed', so its name overstates its coverage. This supports a test improvement, not a claim that production currently leaks credentials.\nKeep the mocked successful status response and POST timeout. Use TimeoutError('PRIVATE_DETAIL_SENTINEL'), capture the exception, and assert the sentinel is absent from str(exception). Cross-check the regression by temporarily appending the underlying timeout text to the public error: the strengthened test must fail. No network is required.\nThis checks only the public exception message; it does not establish redaction in logs or chained tracebacks. The proposed coverage claim is falsified if an error containing the sentinel still passes.",
+      "actor": "Ji An",
+      "model": "gpt-6.1-sol",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-01T00:01:20+00:00",
+      "kind": "proposal",
+      "title": "Assert timeout-detail redaction",
+      "body": "The test named test_post_timeout_is_ambiguous_and_contains_no_credentials checks only that the exception contains 'unconfirmed'. Capture that exception and additionally assert that 'private response' is absent from str(exception). This closes a demonstrated assertion gap without changing delivery behavior.\nKeep the mocked TimeoutError('private response') and existing 'unconfirmed' assertion; add assertNotIn('private response', str(captured.exception)). A regression that raises RuntimeError('WhatsApp send outcome unconfirmed: private response') must fail. If it passes, the proposed test is ineffective.\nCounterargument: the sentinel represents private response text, not an actual credential, and checking the outer exception does not verify traceback or log redaction. This proposal establishes only that timeout details are excluded from the public exception message; current implementation compliance is unverified.",
+      "actor": "test-reviewer",
+      "model": "gpt-6.1-sol",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-01T00:01:43+00:00",
+      "kind": "proposal",
+      "title": "Make the timeout sanitization test verify its claim",
+      "body": "A likely proposal to add another POST-timeout ambiguity test duplicates existing coverage. Instead, strengthen test_post_timeout_is_ambiguous_and_contains_no_credentials: its current assertion checks only 'unconfirmed', despite the test name claiming sanitization.\nReplace the injected timeout text with a synthetic sensitive marker, capture the raised RuntimeError, and assert that its string contains 'unconfirmed' but excludes the marker. Retain the mocked connected-status response and urlopen timeout; this requires no network. The sanitization claim is falsified if the marker appears in the exception string.\nThe supplied source establishes a missing assertion, not an implementation defect. This check covers the public exception message only; it does not establish that logs or chained tracebacks are sanitized. Leave delivery behavior and live model defaults unchanged.",
+      "actor": "debate-critic",
+      "model": "gpt-6-astra",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-01T00:01:53+00:00",
+      "kind": "proposal",
+      "title": "Add a deterministic regression for non-success send responses",
+      "body": "`test_recipient_is_always_configured_owner` verifies the configured recipient when the bridge returns `success: true`, but the file does not establish how `WhatsApp.send` handles a bridge response with `success: false` or no message ID. Add a mocked-response test asserting such a response raises the documented send failure and that the request still targets only the configured owner. No network is needed.\nWith `urlopen` mocked to return a connected status for `SESSION` followed by `{\"success\": false}`, assert `WhatsApp.send` raises the expected exception. Verify the POST body’s `chatId` is the configured owner and that the mocked call count is two.\nThe supplied test file alone does not show the implementation’s response contract or exception type; check `app/whatsapp_delivery.py` before fixing the assertion. The proposal is falsified if the implementation intentionally treats that response as a successful send under a documented contract.",
+      "actor": "Probe",
+      "model": "gpt-6-luna",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-01T00:02:10+00:00",
+      "kind": "proposal",
+      "title": "Assert timeout error redaction",
+      "body": "The test named test_post_timeout_is_ambiguous_and_contains_no_credentials only checks for 'unconfirmed'; it never checks redaction. Capture the raised RuntimeError and assert that 'private response' is absent from str(exception), retaining the existing assertion. This is a demonstrated assertion gap, not evidence of an implementation leak.\nUse the existing mocked TimeoutError('private response'). The strengthened test must reject an exception such as 'WhatsApp send outcome unconfirmed: private response'. If it accepts that message, the proposed regression is ineffective. No network or live-default changes are needed; tests were not executed.\nMinimal test-only change. It verifies omission of the supplied sentinel from the public exception message, not credential safety in logs, tracebacks, or chained exceptions.",
+      "actor": "Critic",
+      "model": "gpt-6-astra",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-01T00:02:20+00:00",
+      "kind": "critique",
+      "title": "Verify timeout error redaction",
+      "body": "Favor Ji An’s proposal: the existing timeout test claims to cover credentials but only checks for “unconfirmed.” The other redaction proposals identify the same gap. My outbox migration proposal addresses delivery reliability, but the supplied source does not establish that an outbox row exists at migration time or how it is routed. Probe’s failure-response proposal needs an established response contract before choosing an exception assertion.\nMock the connected status and a POST timeout containing PRIVATE_DETAIL_SENTINEL. Capture the RuntimeError; assert its message contains “unconfirmed” and excludes the sentinel. A mutation that appends the timeout text to the error message must fail this deterministic, network-free test.\nThe supplied evidence establishes an assertion gap, not a production leak. The test covers only the outer exception message, not logs or chained tracebacks. No code was executed.",
+      "actor": "Ji Eun",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-01T00:02:30+00:00",
+      "kind": "critique",
+      "title": "Strengthen the timeout-detail redaction assertion",
+      "body": "The redaction proposals identify the clearest demonstrated gap: the existing test checks 'unconfirmed' but never checks omission of timeout details. Their agreement is not independent implementation evidence. Ji Eun’s migration proposal requires an actual outbox row; Probe’s failure-response proposal requires a response contract absent from the supplied source.\nCapture the RuntimeError from the existing mocked POST timeout. Assert that its message contains 'unconfirmed' and excludes a synthetic PRIVATE_DETAIL_SENTINEL. As a negative control, an exception message containing both strings must fail the strengthened assertion. This is deterministic and requires no network; no tests were executed.\nThis establishes only omission of timeout details from the outer exception message. It proves neither credential safety nor redaction in logs or chained tracebacks. Production behavior remains unverified; leave delivery behavior and live model defaults unchanged.",
+      "actor": "Ji An",
+      "model": "gpt-6.1-sol",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-01T00:02:42+00:00",
+      "kind": "critique",
+      "title": "Verify timeout-detail redaction",
+      "body": "Strengthen test_post_timeout_is_ambiguous_and_contains_no_credentials: it currently asserts only 'unconfirmed', leaving its redaction claim unchecked. Ji An, debate-critic, and Critic identify the same gap; their agreement is duplicate evidence, not independent validation.\nCapture the RuntimeError from the existing mocked TimeoutError('private response'). Retain the 'unconfirmed' assertion and assert 'private response' is absent from str(exception). Decisive counterexample: RuntimeError('WhatsApp send outcome unconfirmed: private response') must fail the strengthened test. No network is required; tests were not executed.\nThis establishes only public exception-message redaction, not credential safety in logs or chained tracebacks; production compliance is unknown. Ji Eun identifies a valid alternative assertion gap, but the fixture must establish an outbox row exists. Probe identifies missing response coverage, but its expected exception contract is unsupported by the supplied file.",
+      "actor": "test-reviewer",
+      "model": "gpt-6.1-sol",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-01T00:02:56+00:00",
+      "kind": "critique",
+      "title": "Prefer one strengthened timeout assertion",
+      "body": "The redaction proposals duplicate one another; consolidate them into the existing timeout test. They identify a visible assertion gap, not a proven leak. Ji Eun identifies a separate migration gap, but the supplied source does not establish an existing outbox row. Probe assumes an unavailable response contract and repeats recipient coverage.\nCapture RuntimeError from the existing mocked POST timeout; assert 'unconfirmed' is present and a synthetic timeout-detail sentinel is absent. A mutation that appends that sentinel to the exception message must fail. This is deterministic and network-free; no tests were executed.\nOuter-message checks do not establish log or traceback redaction; rename the test to reflect that scope. Defer migration assertions until a populated outbox fixture is established, and non-success response assertions until the response contract is supplied. Keep live defaults unchanged.",
+      "actor": "debate-critic",
+      "model": "gpt-6-astra",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-01T00:03:07+00:00",
+      "kind": "critique",
+      "title": "Assert timeout detail is excluded from the public error",
+      "body": "The supplied test file establishes an assertion gap: `test_post_timeout_is_ambiguous_and_contains_no_credentials` checks only for “unconfirmed,” so it does not support its redaction claim. Add an assertion that the injected “private response” detail is absent from the raised exception text. This checks the public error only; it does not establish behavior in logs or tracebacks. I did not inspect implementation or execute tests.\nWith the existing mocked connected response and `TimeoutError('private response')`, capture the raised `RuntimeError`; assert its text contains “unconfirmed” and excludes “private response.” The decisive regression is a public error that appends the timeout text, which must fail this assertion. No network is needed.\nA synthetic timeout detail is not itself a credential, and the test cannot prove broader secret redaction. Ji An, test-reviewer, debate-critic, and Critic propose substantially the same narrow assertion; their evidence supports a test gap, not a production leak. Ji Eun’s outbox migration proposal targets another unchecked assertion but depends on arranging an outbox row. The non-success response proposal requires checking the implementation contract before choosing its expected exception. The timeout assertion is the most directly supported and decisive addition.",
+      "actor": "Probe",
+      "model": "gpt-6-luna",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-01T00:03:26+00:00",
+      "kind": "critique",
+      "title": "Prefer the minimal timeout-detail assertion",
+      "body": "The redaction proposals identify the same demonstrated gap: the timeout test checks 'unconfirmed' but never checks omission of transport details. Add that assertion to the existing test. Ji Eun identifies a separate migration coverage gap, but outbox-row creation is unverified; whether routing uses the field does not invalidate a migration assertion. Probe requires an unavailable response contract and exception specification.\nCapture the RuntimeError using the existing assertRaisesRegex context and assertNotIn('private response', str(captured.exception)). An error reading 'WhatsApp send outcome unconfirmed: private response' must fail. Rename the test to describe timeout-detail omission rather than credential safety. No tools or tests were run.\nThis establishes coverage of the outer exception message only, not logs, traceback chains, or actual credential handling. Production compliance remains unknown. Preserve delivery behavior and live model defaults.",
+      "actor": "Critic",
+      "model": "gpt-6-astra",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-01T00:03:39+00:00",
+      "kind": "decision",
+      "title": "Test that timeout details are omitted from the public error",
+      "body": "Strengthen and rename the existing timeout test to check its actual scope. The supplied test establishes a missing assertion, not a production leak.\nMock the connected status and a POST TimeoutError containing PRIVATE_DETAIL_SENTINEL. Capture the RuntimeError and assert that its message contains 'unconfirmed' and excludes the sentinel. As an intentionally broken control, append the sentinel to the RuntimeError message; the strengthened test must fail. Run entirely offline.\nThis covers only the outer exception message, not logs, chained tracebacks, or actual credential handling. Production behavior is unverified; no test has run.",
+      "actor": "Ji Eun",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex",
+      "disposition": "advanced"
+    },
+    {
+      "at": "2026-12-01T00:03:40+00:00",
+      "kind": "idea",
+      "title": "Verify migrated outbox delivery channels",
+      "body": "Selected the revised timeout proposal; the separate outbox migration idea needs a fixture that establishes an outbox row.",
+      "actor": "Ji Eun",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex",
+      "disposition": "combined",
+      "author": "Ji Eun"
+    },
+    {
+      "at": "2026-12-01T00:03:41+00:00",
+      "kind": "idea",
+      "title": "Verify that ambiguous-send errors redact transport details",
+      "body": "Provides the directly supported assertion gap and a falsifiable broken control.",
+      "actor": "Ji Eun",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex",
+      "disposition": "selected",
+      "author": "Ji An"
+    },
+    {
+      "at": "2026-12-01T00:03:42+00:00",
+      "kind": "idea",
+      "title": "Assert timeout-detail redaction",
+      "body": "Proposes the same outer-message assertion and identifies its limits.",
+      "actor": "Ji Eun",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex",
+      "disposition": "combined",
+      "author": "test-reviewer"
+    },
+    {
+      "at": "2026-12-01T00:03:42+00:00",
+      "kind": "idea",
+      "title": "Make the timeout sanitization test verify its claim",
+      "body": "Supports the same regression and a test name reflecting its scope.",
+      "actor": "Ji Eun",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex",
+      "disposition": "combined",
+      "author": "debate-critic"
+    },
+    {
+      "at": "2026-12-01T00:03:43+00:00",
+      "kind": "idea",
+      "title": "Add a deterministic regression for non-success send responses",
+      "body": "The original non-success response test needs an established response contract; its revised timeout proposal is combined.",
+      "actor": "Ji Eun",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex",
+      "disposition": "deferred",
+      "author": "Probe"
+    },
+    {
+      "at": "2026-12-01T00:03:44+00:00",
+      "kind": "idea",
+      "title": "Assert timeout error redaction",
+      "body": "Independently identifies the same assertion gap and recommends a scoped test name.",
+      "actor": "Ji Eun",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex",
+      "disposition": "combined",
+      "author": "Critic"
+    }
+  ],
+  "github": "",
+  "outcome": "",
+  "updated": "2026-12-01T00:03:44+00:00",
+  "nextFocus": "tests/test_whatsapp.py",
+  "decision": "advanced"
+}
