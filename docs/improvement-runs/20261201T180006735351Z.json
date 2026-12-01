@@ -1,0 +1,237 @@
+{
+  "id": "20261201T180006735351Z",
+  "topic": "Reliable WhatsApp delivery",
+  "started": "2026-12-01T18:00:06+00:00",
+  "state": "running",
+  "base": "fffb922046e4d68a5f3b8e4d73ddb2a4fa7e553c",
+  "target": "app/whatsapp_delivery.py",
+  "verified": false,
+  "events": [
+    {
+      "at": "2026-12-01T18:00:06+00:00",
+      "kind": "evidence",
+      "title": "Public Planet source selected",
+      "body": "Reliable WhatsApp delivery\napp/whatsapp_delivery.py",
+      "actor": "Lab",
+      "model": "",
+      "url": "https://github.com/Deceptrax123/Planet/blob/fffb922046e4d68a5f3b8e4d73ddb2a4fa7e553c/app/whatsapp_delivery.py",
+      "provider": ""
+    },
+    {
+      "at": "2026-12-01T18:00:09+00:00",
+      "kind": "evidence",
+      "title": "Self-Refine",
+      "body": "Iterative feedback motivates a critic pass and a revised proposal.",
+      "actor": "Lab",
+      "model": "",
+      "url": "https://arxiv.org/abs/2303.17651",
+      "provider": ""
+    },
+    {
+      "at": "2026-12-01T18:00:12+00:00",
+      "kind": "evidence",
+      "title": "Related research from OpenAlex",
+      "body": "OpenHands: An Open Platform for AI Software Developers as Generalist Agents (2025) https://doi.org/10.48550/arxiv.2407.16741\nSWE-Search: Enhancing Software Agents with Monte Carlo Tree Search and Iterative Refinement (2025) https://doi.org/10.48550/arxiv.2410.20285\nAutonomous AI and Agentic Testing Agents: A Multi-Agent Architecture for Self-Directed Software Quality Assurance (2025) https://doi.org/10.51219/jaimld/urvish-gajjar/687",
+      "actor": "Lab",
+      "model": "",
+      "url": "",
+      "provider": ""
+    },
+    {
+      "at": "2026-12-01T18:00:26+00:00",
+      "kind": "team",
+      "title": "Selected teammates and models",
+      "body": "Lead seat: gpt-6.1-terra\ncritic · gpt-6.1-sol\ntest reviewer · gpt-6-luna",
+      "actor": "Ji Eun",
+      "model": "gpt-6-luna",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-01T18:00:40+00:00",
+      "kind": "team",
+      "title": "Selected teammates and models",
+      "body": "Lead seat: gpt-6.1-terra\nregression · gpt-6-luna",
+      "actor": "Ji An",
+      "model": "gpt-6.1-sol",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-01T18:00:57+00:00",
+      "kind": "proposal",
+      "title": "Treat malformed health responses as unavailable",
+      "body": "In send(), verify that the decoded /health response is a JSON object before accessing its fields. A valid JSON array or null currently raises AttributeError instead of WhatsAppUnavailable, even though no send was attempted. Classify these responses as unavailable, preserving the existing retryable pre-send behavior.\nWith a valid enabled owner configuration, stub /health to return [] and null in separate cases. Each call must raise WhatsAppUnavailable, and the stub must record no POST to /send.\nThis claim is falsified if a non-object health response already produces WhatsAppUnavailable without attempting a POST. The change does not address ambiguous outcomes after a POST.",
+      "actor": "Ji Eun",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-01T18:01:09+00:00",
+      "kind": "proposal",
+      "title": "Handle malformed bridge acknowledgements as unconfirmed sends",
+      "body": "After decoding the POST response, check that the result is a dictionary before calling `.get()`. If it is not, raise the existing unconfirmed-outcome RuntimeError. A valid JSON response such as `[]` currently raises AttributeError after a send may have occurred, bypassing the explicit reconciliation guidance. Critic pass: this change standardizes failure handling; the supplied source alone does not establish how callers respond to AttributeError or prove that duplicates occur.\nUse an offline test with a temporary valid config and mocked urlopen: return connected health for the expected session, then return `[]` for POST. Assert that send raises the reconciliation RuntimeError and that exactly one POST was made. Also check that a valid acknowledgement still returns its message ID.\nThe proposal is falsified if the malformed response already produces the specified RuntimeError, or if the regression shows an additional POST. It does not establish delivery or make an ambiguous send safe to retry.",
+      "actor": "Ji An",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-01T18:01:22+00:00",
+      "kind": "proposal",
+      "title": "Handle malformed WhatsApp acknowledgements as unconfirmed delivery",
+      "body": "In app/whatsapp_delivery.py, valid JSON such as null or [] from /send reaches result.get() and raises AttributeError, bypassing the explicit reconciliation error. Add an isinstance(result, dict) guard before checking success and messageId; reject other JSON shapes with the existing unconfirmed-delivery RuntimeError. Preserve the no-retry policy and current defaults.\nDeterministically mock config reads, a connected matching-session /health response, and /send responses containing null, [], and a JSON string. Assert each raises RuntimeError containing 'reconcile before retry' and makes exactly one POST. Include a valid acknowledgement control that returns its messageId. No network is needed.\nThis improves error classification, not delivery confirmation. A malformed acknowledgement may follow a successful send, so retry remains unsafe. The claim is falsified if any malformed-response case escapes as AttributeError, triggers another POST, or the valid control stops succeeding.",
+      "actor": "critic",
+      "model": "gpt-6.1-sol",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-01T18:01:35+00:00",
+      "kind": "proposal",
+      "title": "Add network-free status coverage for malformed health JSON",
+      "body": "`status()` catches malformed JSON from `/health` and reports `disconnected`, but the supplied tests do not appear to cover this response path. Add a deterministic test that stubs `urlopen` to return invalid JSON, then asserts `status()` returns `{'state': 'disconnected'}` without exposing the owner JID. This matches the existing defensive behavior and needs no network.\nPatch `CONFIG.read_text()` to return enabled configuration and mock `urllib.request.urlopen`: return a valid response for health configuration as needed, then raise `ValueError` during JSON parsing. Assert the result is exactly `{'state': 'disconnected', 'mode': <configured mode>, 'scope': 'owner messages and forwards'}`. Check current `tests/test_whatsapp.py` before adding it to avoid duplication.\nThe proposal is falsified if existing tests already exercise malformed health JSON and verify the same credential-free result, or if the test would need to change production behavior. No source change is justified without that evidence.",
+      "actor": "test reviewer",
+      "model": "gpt-6-luna",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-01T18:01:46+00:00",
+      "kind": "proposal",
+      "title": "Reject malformed bridge responses safely",
+      "body": "Add deterministic, mocked-response regression cases for `/health` and `/send` responses with valid JSON but unexpected shapes, such as `null`, a list, or a non-object value where an object is expected. A malformed pre-send health response should raise `WhatsAppUnavailable` without attempting POST. A malformed POST acknowledgement should raise the existing reconciliation `RuntimeError`; the test should assert exactly one POST, preserving the no-automatic-retry rule.\nMock `urllib.request.urlopen` to return controlled response objects; assert the exception and call sequence. No network access is needed.\nThis is falsified if current behavior already handles all malformed JSON shapes with those exceptions and call counts, or if the bridge contract permits a non-object response. Do not retry after POST: transport or acknowledgement failures leave delivery ambiguous.",
+      "actor": "regression",
+      "model": "gpt-6-luna",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-01T18:02:03+00:00",
+      "kind": "critique",
+      "title": "Classify malformed bridge responses by send stage",
+      "body": "The supplied source supports both Ji Eun’s health-response guard and Ji An’s acknowledgement guard. A JSON null, array, or string causes `.get()` to raise AttributeError. Treat a non-object /health response as WhatsAppUnavailable before sending; treat a non-object /send response as the existing reconciliation RuntimeError after the single POST. The critic and regression proposals reach the same conclusion. This improves error classification; the source does not establish that callers currently retry or that duplicates occur. The test reviewer’s invalid-JSON status test covers existing behavior, but the supplied material does not establish whether that test already exists. A separate guard for non-object health responses in status() is a reasonable alternative, since it \nOffline, use a valid enabled configuration and mocked responses. For null, [], and a JSON string from /health, assert WhatsAppUnavailable and zero POSTs. For each shape from /send, assert a RuntimeError containing 'reconcile before retry' and exactly one POST. Include a valid acknowledgement control that returns its message ID. Separately check existing status tests before adding coverage for invalid JSON and non-object health responses.\nA malformed acknowledgement can follow a successful delivery, so it must not trigger an automatic retry. These claims are based on source inspection only; no code was executed or changed.",
+      "actor": "Ji Eun",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-01T18:02:17+00:00",
+      "kind": "critique",
+      "title": "Classify unexpected bridge response shapes",
+      "body": "The supplied source supports both Ji Eun’s health-response proposal and the acknowledgement proposals from Ji An and the critic: valid JSON such as null or [] reaches .get() and raises AttributeError. Guard decoded responses with isinstance(value, dict). In send(), classify a non-object health response as WhatsAppUnavailable before POST and a non-object acknowledgement with the existing reconciliation RuntimeError after POST. The regression proposal combines these changes. The source does not establish that AttributeError causes duplicate delivery or that the bridge actually emits these shapes.\nOffline, mock a valid enabled owner configuration and urlopen. For null, [], and a JSON string returned by /health, assert WhatsAppUnavailable and zero POSTs. For the same shapes returned by /send after valid health, assert RuntimeError containing 'reconcile before retry' and exactly one POST. Include a valid acknowledgement control that returns its message ID. This test would falsify the claimed behavior if the current code already passes it.\nThe test reviewer’s invalid-JSON status test exercises different behavior: status() already catches JSON decoding errors, and the supplied material does not establish whether existing tests cover it. Its proposed assertion could document behavior but does not justify a production change. Separately, a valid non-object health response also causes AttributeError in status(); its desired classification needs its own test. None of these checks confirms delivery or makes retrying an ambiguous POST safe.",
+      "actor": "Ji An",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-01T18:02:31+00:00",
+      "kind": "critique",
+      "title": "Preserve delivery uncertainty when bridge JSON has the wrong shape",
+      "body": "The supplied source supports Ji Eun’s pre-send guard and Ji An’s post-send guard: null, arrays, and strings decode successfully but raise AttributeError at .get(). Check isinstance(value, dict) before field access. For /health, raise WhatsAppUnavailable; for /send, raise RuntimeError containing 'reconcile before retry'. The critic proposal duplicates Ji An’s finding; regression usefully combines both phases. None establishes duplicate delivery or caller retry behavior. The test reviewer’s claim about missing coverage is unsupported because test contents were not supplied. Its abbreviated expected status result also omits mode and scope, which the source returns after a health parsing failure.\nUse temporary valid configuration and mocked urlopen responses with no network. Parameterize null, [], and a JSON string. For each malformed /health response, assert WhatsAppUnavailable and zero POSTs. With connected, matching-session health, return each malformed /send response; assert RuntimeError containing 'reconcile before retry' and exactly one POST. Include a valid acknowledgement control returning its messageId. These shape cases should fail on the supplied implementation with AttributeError and pass after the guards. Separately, invalid JSON already follows the existing error paths and is a useful control.\nThis standardizes error classification; it does not prove delivery or prevent duplicates outside this function. Never automatically retry an ambiguous POST. Extending shape guards to status() is a separate supported hardening option, since non-object health JSON also escapes there. Existing test coverage and bridge response contracts remain unverified. Keep live model defaults unchanged.",
+      "actor": "critic",
+      "model": "gpt-6.1-sol",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-01T18:02:50+00:00",
+      "kind": "critique",
+      "title": "Prioritize malformed POST acknowledgements",
+      "body": "The supplied source supports a narrow gap: valid JSON with a non-object shape from `/send` reaches `result.get(...)` and raises `AttributeError`, despite delivery possibly having occurred. Ji An and the critic propose a focused object-type guard and preserve the no-retry policy. Ji Eun's health-response case is plausible but its proposed fix must also account for `health.get(...)` raising on non-object JSON; the status proposal is weaker because `status()` already catches `ValueError` from JSON decoding, and the tests must be inspected before claiming that coverage is absent. The regression proposal sensibly covers both phases but is broader than necessary. Evidence here is limited to the supplied source and proposals; the repository tests were not inspected.\nDecisive offline regression: mock `urlopen` to return matching connected health, then a `/send` response decoding to `[]`. Assert `send()` raises the existing reconciliation `RuntimeError` and records exactly one POST. Include a valid acknowledgement control asserting its message ID is returned. This isolates the uncovered post-send classification path without network access.\nThis guards error classification only; malformed acknowledgements may follow successful delivery, so retry remains unsafe. The claimed test gap is provisional until `tests/test_whatsapp.py` is checked for equivalent coverage.",
+      "actor": "test reviewer",
+      "model": "gpt-6-luna",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-01T18:03:02+00:00",
+      "kind": "critique",
+      "title": "Guard malformed WhatsApp bridge responses",
+      "body": "The source supports a narrow regression: in `send()`, JSON `[]` or `null` from `/health` reaches `.get()` and raises `AttributeError` before POST, bypassing `WhatsAppUnavailable`. The same shapes from `/send` reach `.get()` after POST and bypass the reconciliation `RuntimeError`. Add object-shape checks and retain the existing no-retry behavior. Ji Eun’s health proposal and Ji An’s/critic’s acknowledgement proposal identify complementary gaps; the combined regression is best supported. The status-only proposal has weaker value: the supplied source already catches `ValueError` in `status()`, and no test-file evidence is supplied to establish a coverage gap. Alternative: test only the malformed POST path, which is more consequential because the send may already have occur\nMock `urlopen` with connected matching-session health and POST responses of `null`, `[]`, and a JSON string. Assert health shapes raise `WhatsAppUnavailable` with zero POSTs; acknowledgement shapes raise a reconciliation `RuntimeError` with exactly one POST. Include a valid acknowledgement control returning its message ID. These call-count and exception assertions decisively distinguish pre-send from ambiguous post-send failures, without network access.\nThis hardens error classification, not delivery certainty. A malformed POST response may follow successful delivery; retry remains unsafe. The supplied source does not establish whether the bridge contract permits non-object JSON, so confirm that contract before changing production behavior. No code was executed or changed.",
+      "actor": "regression",
+      "model": "gpt-6-luna",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-01T18:03:19+00:00",
+      "kind": "decision",
+      "title": "Classify malformed WhatsApp bridge responses by send stage",
+      "body": "Select the combined repair: check that decoded bridge responses are objects before accessing their fields. A non-object health response should raise WhatsAppUnavailable before sending; a non-object send acknowledgement should raise the existing reconciliation RuntimeError. Source inspection supports both defects, but does not establish duplicate delivery or caller retry behavior.\nIn an isolated, network-free regression, mock valid configuration and bridge responses. For null, [], and a JSON string from /health, assert WhatsAppUnavailable and zero POSTs. For the same shapes from /send after valid health, assert a reconciliation RuntimeError and exactly one POST. Include a valid acknowledgement control that returns its message ID. No test has run.\nA malformed acknowledgement may follow successful delivery; automatic retry remains unsafe. This repair classifies errors and does not confirm delivery. Existing test coverage and the bridge response contract have not been inspected.",
+      "actor": "Ji Eun",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex",
+      "disposition": "advanced"
+    },
+    {
+      "at": "2026-12-01T18:03:20+00:00",
+      "kind": "idea",
+      "title": "Treat malformed health responses as unavailable",
+      "body": "The pre-send health guard addresses a supported failure and complements the acknowledgement guard.",
+      "actor": "Ji Eun",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex",
+      "disposition": "combined",
+      "author": "Ji Eun"
+    },
+    {
+      "at": "2026-12-01T18:03:20+00:00",
+      "kind": "idea",
+      "title": "Handle malformed bridge acknowledgements as unconfirmed sends",
+      "body": "The post-send guard preserves reconciliation guidance when delivery is ambiguous.",
+      "actor": "Ji Eun",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex",
+      "disposition": "combined",
+      "author": "Ji An"
+    },
+    {
+      "at": "2026-12-01T18:03:21+00:00",
+      "kind": "idea",
+      "title": "Handle malformed WhatsApp acknowledgements as unconfirmed delivery",
+      "body": "The critique supports both guards and correctly limits the claim to error classification.",
+      "actor": "Ji Eun",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex",
+      "disposition": "combined",
+      "author": "critic"
+    },
+    {
+      "at": "2026-12-01T18:03:22+00:00",
+      "kind": "idea",
+      "title": "Add network-free status coverage for malformed health JSON",
+      "body": "Invalid JSON already follows an existing status error path; current test coverage is unknown. The narrower POST-only alternative omits the supported pre-send defect.",
+      "actor": "Ji Eun",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex",
+      "disposition": "deferred",
+      "author": "test reviewer"
+    },
+    {
+      "at": "2026-12-01T18:03:23+00:00",
+      "kind": "idea",
+      "title": "Reject malformed bridge responses safely",
+      "body": "Its combined offline regression distinguishes pre-send failures from ambiguous outcomes after exactly one POST.",
+      "actor": "Ji Eun",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex",
+      "disposition": "selected",
+      "author": "regression"
+    }
+  ],
+  "github": "",
+  "outcome": "",
+  "updated": "2026-12-01T18:03:23+00:00",
+  "nextFocus": "app/whatsapp_delivery.py",
+  "decision": "advanced"
+}
