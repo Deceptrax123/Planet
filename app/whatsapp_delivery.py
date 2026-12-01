@@ -31,7 +31,7 @@ class WhatsApp:
             # Never adopt a different profile/account's bridge on this port.
             with urllib.request.urlopen(BASE+'/health', timeout=5) as response:
                 health = json.load(response)
-            if health.get('status') != 'connected' or health.get('session') != SESSION:
+            if not isinstance(health, dict) or health.get('status') != 'connected' or health.get('session') != SESSION:
                 raise ValueError('Expected WhatsApp session is unavailable')
         except (OSError, ValueError, KeyError, TypeError):
             raise WhatsAppUnavailable('WhatsApp is not connected; no send attempted') from None
@@ -47,7 +47,7 @@ class WhatsApp:
                 result = json.load(response)
         except (OSError, ValueError):
             raise RuntimeError('WhatsApp send outcome unconfirmed; reconcile before retry') from None
-        if not result.get('success') or not result.get('messageId'):
+        if not isinstance(result, dict) or not result.get('success') or not result.get('messageId'):
             raise RuntimeError('WhatsApp send acknowledgement missing; reconcile before retry')
         return str(result['messageId'])
 
