@@ -2,10 +2,10 @@
   "id": "20261201T180006735351Z",
   "topic": "Reliable WhatsApp delivery",
   "started": "2026-12-01T18:00:06+00:00",
-  "state": "running",
+  "state": "complete",
   "base": "fffb922046e4d68a5f3b8e4d73ddb2a4fa7e553c",
   "target": "app/whatsapp_delivery.py",
-  "verified": false,
+  "verified": true,
   "events": [
     {
       "at": "2026-12-01T18:00:06+00:00",
@@ -227,11 +227,75 @@
       "provider": "openai-codex",
       "disposition": "selected",
       "author": "regression"
+    },
+    {
+      "at": "2026-12-01T18:03:29+00:00",
+      "kind": "github",
+      "title": "Debate recorded on Planet",
+      "body": "",
+      "actor": "Lab",
+      "model": "",
+      "url": "https://github.com/Deceptrax123/Planet/tree/improvement/20261201T180006735351Z",
+      "provider": ""
+    },
+    {
+      "at": "2026-12-01T18:04:15+00:00",
+      "kind": "check",
+      "title": "Baseline regression control",
+      "body": "The new test failed on the control.\nRan 71 tests in 3.490s",
+      "actor": "Lab",
+      "model": "",
+      "url": "",
+      "provider": ""
+    },
+    {
+      "at": "2026-12-01T18:04:32+00:00",
+      "kind": "candidate",
+      "title": "Classify non-object bridge responses by delivery stage",
+      "body": "Isolated candidate c_f334642ffa64ec0b28305da1",
+      "actor": "critic",
+      "model": "gpt-6.1-sol",
+      "url": "https://github.com/Deceptrax123/Planet/commit/7524adeff23dc9dba995deb7d0a0ebc450f8e943",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-01T18:04:33+00:00",
+      "kind": "check",
+      "title": "Candidate regression suite passed",
+      "body": "Ran 71 tests in 4.288s\n# tests 32\n# pass 32\n# fail 0\nMAINTENANCE_CHECKS_PASSED",
+      "actor": "Lab",
+      "model": "",
+      "url": "",
+      "provider": ""
+    },
+    {
+      "at": "2026-12-01T18:04:45+00:00",
+      "kind": "review",
+      "title": "Approved",
+      "body": "The guards correctly reject non-object JSON before calling .get(). Malformed health responses become retryable WhatsAppUnavailable errors with no POST; malformed acknowledgements require reconciliation after exactly one POST. The deterministic, network-free regression checks both boundaries and preserves valid delivery behavior. Against the original code, malformed responses raise AttributeError, so these tests meaningfully distinguish the fix. Assessment is based on the supplied code and reported runs; no tools were used.",
+      "actor": "Ji An",
+      "model": "gpt-6.1-sol",
+      "url": "",
+      "provider": "openai-codex",
+      "verdict": "approve"
+    },
+    {
+      "at": "2026-12-01T18:04:54+00:00",
+      "kind": "review",
+      "title": "Approved",
+      "body": "The guards correctly classify non-object JSON: malformed health raises WhatsAppUnavailable before any POST; malformed acknowledgements require reconciliation after one POST. The deterministic, network-free regression catches the previous AttributeError, verifies send counts and routing, and preserves valid acknowledgement behavior. Approval is based on source review and the reported test results; no tools were run.",
+      "actor": "Sol reviewer",
+      "model": "gpt-6.1-sol",
+      "url": "",
+      "provider": "openai-codex",
+      "verdict": "approve"
     }
   ],
-  "github": "",
-  "outcome": "",
-  "updated": "2026-12-01T18:03:23+00:00",
+  "github": "https://github.com/Deceptrax123/Planet/tree/improvement/20261201T180006735351Z",
+  "outcome": "The original failed the new regression, the candidate passed, and both reviewers approved.",
+  "updated": "2026-12-01T18:04:54+00:00",
   "nextFocus": "app/whatsapp_delivery.py",
-  "decision": "advanced"
+  "decision": "advanced",
+  "publishedCommit": "932c8d054b1bbb525324cdd9fafe205c6974764b",
+  "candidateCommit": "7524adeff23dc9dba995deb7d0a0ebc450f8e943"
 }
