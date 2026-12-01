@@ -289,13 +289,35 @@
       "url": "",
       "provider": "openai-codex",
       "verdict": "approve"
+    },
+    {
+      "at": "2026-12-01T18:05:00+00:00",
+      "kind": "release",
+      "title": "Release queued",
+      "body": "The broker waits for both gateways to be idle.",
+      "actor": "Lab",
+      "model": "",
+      "url": "",
+      "provider": ""
+    },
+    {
+      "at": "2026-12-01T18:15:03+00:00",
+      "kind": "release",
+      "title": "Release state: failed",
+      "body": "",
+      "actor": "Lab",
+      "model": "",
+      "url": "",
+      "provider": ""
     }
   ],
   "github": "https://github.com/Deceptrax123/Planet/tree/improvement/20261201T180006735351Z",
   "outcome": "The original failed the new regression, the candidate passed, and both reviewers approved.",
-  "updated": "2026-12-01T18:04:54+00:00",
+  "updated": "2026-12-01T18:15:03+00:00",
   "nextFocus": "app/whatsapp_delivery.py",
   "decision": "advanced",
-  "publishedCommit": "932c8d054b1bbb525324cdd9fafe205c6974764b",
-  "candidateCommit": "7524adeff23dc9dba995deb7d0a0ebc450f8e943"
+  "publishedCommit": "6fbefaa1fbd87c46f1c10bd6506599cb57dd6e2f",
+  "candidateCommit": "7524adeff23dc9dba995deb7d0a0ebc450f8e943",
+  "releaseCandidate": "c_f334642ffa64ec0b28305da1",
+  "releaseState": "failed"
 }
