@@ -2,7 +2,7 @@
   "id": "20261202T060003340891Z",
   "topic": "Evaluation harnesses and measurable routing changes",
   "started": "2026-12-02T06:00:03+00:00",
-  "state": "running",
+  "state": "rejected",
   "base": "fffb922046e4d68a5f3b8e4d73ddb2a4fa7e553c",
   "target": "app/assistant_mcp.py",
   "verified": false,
@@ -259,11 +259,86 @@
       "provider": "openai-codex",
       "disposition": "deferred",
       "author": "Review"
+    },
+    {
+      "at": "2026-12-02T06:05:32+00:00",
+      "kind": "github",
+      "title": "Debate recorded on Planet",
+      "body": "",
+      "actor": "Lab",
+      "model": "",
+      "url": "https://github.com/Deceptrax123/Planet/tree/improvement/20261202T060003340891Z",
+      "provider": ""
+    },
+    {
+      "at": "2026-12-02T06:06:43+00:00",
+      "kind": "check",
+      "title": "Mutation control",
+      "body": "The new test failed on the control.\nRan 72 tests in 2.817s",
+      "actor": "Lab",
+      "model": "",
+      "url": "",
+      "provider": ""
+    },
+    {
+      "at": "2026-12-02T06:06:58+00:00",
+      "kind": "candidate",
+      "title": "Offline MCP dispatch regression with intentional timeout defect",
+      "body": "Isolated candidate c_7490a48a8bbdd781714cbe8d",
+      "actor": "Review",
+      "model": "gpt-6-astra",
+      "url": "https://github.com/Deceptrax123/Planet/commit/e2aa3d5a1e6a8feef1cb87452e2b3f8fd4cd4918",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-02T06:06:58+00:00",
+      "kind": "check",
+      "title": "Candidate regression suite passed",
+      "body": "Ran 72 tests in 2.903s\n# tests 32\n# pass 32\n# fail 0\nMAINTENANCE_CHECKS_PASSED",
+      "actor": "Lab",
+      "model": "",
+      "url": "",
+      "provider": ""
+    },
+    {
+      "at": "2026-12-02T06:08:47+00:00",
+      "kind": "review",
+      "title": "Requested changes",
+      "body": "The regression guards existing dispatch, argument forwarding, schema rejection, and response serialization offline. It detects 130→129, but the supplied evidence does not establish that a one-second reduction causes a meaningful failure; mutation detection alone does not demonstrate engineering value. Use a routing mutation such as removing the research timeout override or applying it to non-research calls. Keep live defaults unchanged. Reported runs were not independently verified.",
+      "actor": "Ji An",
+      "model": "gpt-6.1-sol",
+      "url": "",
+      "provider": "openai-codex",
+      "verdict": "request_changes"
+    },
+    {
+      "at": "2026-12-02T06:08:57+00:00",
+      "kind": "review",
+      "title": "Approved",
+      "body": "The regression guards existing dispatch behavior: exact broker arguments, research-only timeout=130, unchanged inputs, response serialization, and validation before broker access. The 129 mutation deterministically violates the documented timeout contract, though it does not establish a practical reliability difference. Independent controls also detect dropped arguments and bypassed validation. Tests isolate broker calls and pause-file checks without network access. Approval covers facade behavior, not remote reliability or timeout adequacy; run outcomes are supplied, not independently verified.",
+      "actor": "Sol reviewer",
+      "model": "gpt-6.1-sol",
+      "url": "",
+      "provider": "openai-codex",
+      "verdict": "approve"
+    },
+    {
+      "at": "2026-12-02T06:08:58+00:00",
+      "kind": "outcome",
+      "title": "Idea rejected",
+      "body": "A reviewer requested changes after the candidate passed its tests.",
+      "actor": "Lab",
+      "model": "",
+      "url": "",
+      "provider": "",
+      "disposition": "rejected"
     }
   ],
-  "github": "",
-  "outcome": "",
-  "updated": "2026-12-02T06:05:26+00:00",
+  "github": "https://github.com/Deceptrax123/Planet/tree/improvement/20261202T060003340891Z",
+  "outcome": "A reviewer requested changes after the candidate passed its tests.",
+  "updated": "2026-12-02T06:08:58+00:00",
   "nextFocus": "tests/test_assistant.py",
-  "decision": "advanced"
+  "decision": "advanced",
+  "publishedCommit": "ad470765101ccba8a25baac57a51e92c0009431c",
+  "candidateCommit": "e2aa3d5a1e6a8feef1cb87452e2b3f8fd4cd4918"
 }
