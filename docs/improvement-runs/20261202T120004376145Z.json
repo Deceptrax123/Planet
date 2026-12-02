@@ -2,7 +2,7 @@
   "id": "20261202T120004376145Z",
   "topic": "Improvement proposal for tests/test_assistant.py",
   "started": "2026-12-02T12:00:04+00:00",
-  "state": "running",
+  "state": "rejected",
   "base": "fffb922046e4d68a5f3b8e4d73ddb2a4fa7e553c",
   "target": "tests/test_assistant.py",
   "verified": false,
@@ -195,11 +195,64 @@
       "provider": "openai-codex",
       "disposition": "combined",
       "author": "Skeptic"
+    },
+    {
+      "at": "2026-12-02T12:03:33+00:00",
+      "kind": "github",
+      "title": "Debate recorded on Planet",
+      "body": "",
+      "actor": "Lab",
+      "model": "",
+      "url": "https://github.com/Deceptrax123/Planet/tree/improvement/20261202T120004376145Z",
+      "provider": ""
+    },
+    {
+      "at": "2026-12-02T12:04:01+00:00",
+      "kind": "check",
+      "title": "Mutation control",
+      "body": "The new test failed on the control.\nRan 69 tests in 3.109s",
+      "actor": "Lab",
+      "model": "",
+      "url": "",
+      "provider": ""
+    },
+    {
+      "at": "2026-12-02T12:04:13+00:00",
+      "kind": "candidate",
+      "title": "Detect a retry occurring one second too early",
+      "body": "Isolated candidate c_a0544fc80023aa3778624df5",
+      "actor": "Regression",
+      "model": "gpt-6.1-sol",
+      "url": "https://github.com/Deceptrax123/Planet/commit/a5913f04f7b7d6ece5da69f21ca3e6b817ea9e87",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-02T12:04:14+00:00",
+      "kind": "check",
+      "title": "Candidate regression suite failed",
+      "body": "Ran 69 tests in 5.788s",
+      "actor": "Lab",
+      "model": "",
+      "url": "",
+      "provider": ""
+    },
+    {
+      "at": "2026-12-02T12:04:16+00:00",
+      "kind": "outcome",
+      "title": "Idea rejected",
+      "body": "The experiment did not establish a repeatable improvement.",
+      "actor": "Lab",
+      "model": "",
+      "url": "",
+      "provider": "",
+      "disposition": "rejected"
     }
   ],
-  "github": "",
-  "outcome": "",
-  "updated": "2026-12-02T12:03:26+00:00",
+  "github": "https://github.com/Deceptrax123/Planet/tree/improvement/20261202T120004376145Z",
+  "outcome": "The experiment did not establish a repeatable improvement.",
+  "updated": "2026-12-02T12:04:16+00:00",
   "nextFocus": "tests/test_assistant.py",
-  "decision": "advanced"
+  "decision": "advanced",
+  "publishedCommit": "6fb4641c011003a8e746adea1f6cf041af449eec",
+  "candidateCommit": "a5913f04f7b7d6ece5da69f21ca3e6b817ea9e87"
 }
