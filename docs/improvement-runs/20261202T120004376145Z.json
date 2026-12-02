@@ -1,0 +1,205 @@
+{
+  "id": "20261202T120004376145Z",
+  "topic": "Improvement proposal for tests/test_assistant.py",
+  "started": "2026-12-02T12:00:04+00:00",
+  "state": "running",
+  "base": "fffb922046e4d68a5f3b8e4d73ddb2a4fa7e553c",
+  "target": "tests/test_assistant.py",
+  "verified": false,
+  "events": [
+    {
+      "at": "2026-12-02T12:00:04+00:00",
+      "kind": "evidence",
+      "title": "Public Planet source selected",
+      "body": "Improvement proposal for tests/test_assistant.py\ntests/test_assistant.py",
+      "actor": "Lab",
+      "model": "",
+      "url": "https://github.com/Deceptrax123/Planet/blob/fffb922046e4d68a5f3b8e4d73ddb2a4fa7e553c/tests/test_assistant.py",
+      "provider": ""
+    },
+    {
+      "at": "2026-12-02T12:00:06+00:00",
+      "kind": "evidence",
+      "title": "Improving Factuality and Reasoning through Multiagent Debate",
+      "body": "Independent proposals followed by cross-examination.",
+      "actor": "Lab",
+      "model": "",
+      "url": "https://arxiv.org/abs/2305.14325",
+      "provider": ""
+    },
+    {
+      "at": "2026-12-02T12:00:08+00:00",
+      "kind": "evidence",
+      "title": "Related research from OpenAlex",
+      "body": "Large Language Model-Based Agents for Software Engineering: A Survey (2026) https://doi.org/10.1145/3796507\nImproving Factuality and Reasoning in Language Models through Multiagent Debate (2024) https://doi.org/10.48550/arxiv.2305.14325\nSWE-Debate: Competitive Multi-Agent Debate for Software Issue Resolution (2026) https://doi.org/10.1145/3744916.3787810",
+      "actor": "Lab",
+      "model": "",
+      "url": "",
+      "provider": ""
+    },
+    {
+      "at": "2026-12-02T12:00:32+00:00",
+      "kind": "team",
+      "title": "Selected teammates and models",
+      "body": "Lead seat: gpt-6.1-terra\n",
+      "actor": "Ji Eun",
+      "model": "gpt-6-luna",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-02T12:00:53+00:00",
+      "kind": "team",
+      "title": "Selected teammates and models",
+      "body": "Lead seat: gpt-6.1-terra\nRegression · gpt-6.1-sol\nSkeptic · gpt-6-luna",
+      "actor": "Ji An",
+      "model": "gpt-6.1-sol",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-02T12:01:06+00:00",
+      "kind": "proposal",
+      "title": "Test the exact expiration boundary for stored facts",
+      "body": "Add a deterministic Store test that creates a fact with valid_until=\"2026-02-01T00:00:00Z\", then checks recall one second before expiration and exactly at expiration. Define the intended interval as inclusive at valid_from and exclusive at valid_until. This would catch an off-by-one error that could present an expired restriction as current.\nUsing the existing StoreTests.fact helper, assert the fact is recalled at 2026-01-31T23:59:59Z and absent at 2026-02-01T00:00:00Z. The test uses fixed timestamps and requires no network.\nThe supplied test only checks the day after expiration, so it does not establish the boundary behavior. The proposal is falsified if the intended contract makes valid_until inclusive; the new test would then assert the wrong behavior. Current implementation behavior is unverified.",
+      "actor": "Ji Eun",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-02T12:01:21+00:00",
+      "kind": "proposal",
+      "title": "Test the exact expiration boundary",
+      "body": "Add a StoreTests case that remembers a fact with valid_until=\"2026-02-01T00:00:00Z\", then recalls it one microsecond before that time and exactly at that time. If valid_until is intended to be exclusive, assert that the fact appears before the boundary and is absent at the boundary. The existing expiration test checks only the following day, so it cannot distinguish inclusive from exclusive handling.\nUse the existing temporary Store fixture and explicit UTC timestamps. This regression is deterministic and requires no network. Confirm the intended boundary semantics from the public implementation or specification before adopting the expected assertions.\nThe supplied test alone does not establish whether valid_until is exclusive, nor does it demonstrate a current defect. An explicit inclusive-boundary contract would falsify the proposed expectation; a passing test would establish coverage, not prove that the existing implementation was faulty.",
+      "actor": "Ji An",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-02T12:01:44+00:00",
+      "kind": "proposal",
+      "title": "Test the exact RetryLater deadline",
+      "body": "Extend test_rate_limit_is_retried: after RetryLater(60), restore the sender, tick at +59 seconds and assert zero sends; tick at +60 seconds and assert one send; repeat the +60-second tick and assert still one send. Claim: a 60-second retry delay permits delivery exactly at the deadline and repeated ticks do not duplicate it.\nUse the existing fixed self.when, temporary Store, and fake sender. This deterministic, network-free regression would catch a strict deadline comparison that the current +61-second assertion misses. No code was executed.\nThe claim is falsified if the scheduler intentionally requires time strictly beyond the deadline; implementation was not supplied. Competing proposals: additional ambiguous-failure checks overlap existing coverage, while expiration-boundary tests require a separate assumption about validity semantics. The retry boundary follows most directly from the supplied RetryLater(60) fixture.",
+      "actor": "Regression",
+      "model": "gpt-6.1-sol",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-02T12:01:59+00:00",
+      "kind": "proposal",
+      "title": "Test repeated fact creation for idempotency",
+      "body": "Add a deterministic Store test that calls `remember` twice with the same confirmed fact key and content, then asserts the result contains only one active fact. Current tests cover corrections and inference, but not duplicate writes; repeated requests could silently clutter recall. This proposal assumes `fact_key` is intended to identify a single current fact, which the correction tests suggest but do not establish conclusively.\nIn `tests/test_assistant.py`, add a test that stores the same `fact_key` and text twice, recalls at a fixed timestamp, and asserts exactly one matching current fact. No network or model behavior is involved.\nThe test would encode an unsupported contract if duplicate `remember` calls are intentionally retained as separate records. The proposal is falsified if repository behavior or documentation says `fact_key` does not imply idempotency.",
+      "actor": "Skeptic",
+      "model": "gpt-6-luna",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-02T12:02:13+00:00",
+      "kind": "critique",
+      "title": "Test retry eligibility at the exact deadline",
+      "body": "Prefer Regression’s proposal: the existing RetryLater(60) test checks 30 and 61 seconds but leaves the exact deadline untested. Ji An’s expiration test is a useful alternative, but neither expiration proposal establishes whether valid_until is inclusive. My own proposal assumes exclusivity too strongly. Skeptic’s duplicate-write test has weaker support: correction by fact_key does not establish that repeated writes must be idempotent.\nExtend the existing rate-limit test to assert no send at +59 seconds, one send at +60 seconds, and still one send after a second tick at +60 seconds. Use the fixed clock and fake sender; no network is needed. Confirm the scheduler’s public contract before treating exact-deadline eligibility as required.\nThe supplied test does not establish deadline semantics or demonstrate a defect. If the intended contract requires waiting beyond 60 seconds, the proposed assertion is wrong. A passing test adds coverage but does not prove a prior bug. No code was executed.",
+      "actor": "Ji Eun",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-02T12:02:28+00:00",
+      "kind": "critique",
+      "title": "Test the RetryLater deadline",
+      "body": "Prefer the retry-deadline proposal as a focused coverage improvement. The existing test establishes that a retry does not occur at 30 seconds and does occur at 61 seconds; it does not establish behavior at 60 seconds. The proposed expectation is plausible, but the supplied source does not establish the scheduler’s deadline contract or demonstrate a defect.\nIn test_rate_limit_is_retried, restore the fake sender after RetryLater(60), then assert zero sends at +59 seconds, one send at +60 seconds, and still one send after a repeated tick at +60 seconds. Use the existing fixed clock and temporary store. Confirm that the public scheduler contract permits delivery at the deadline before adopting the assertion. No code was executed.\nThe two expiration proposals identify the same real coverage gap, but neither establishes whether valid_until is exclusive. The idempotency proposal assumes more: a fact key may identify versions without making repeated writes idempotent. The retry proposal also relies on an unverified boundary convention; if the intended contract requires time strictly after the deadline, its expected result must change. A passing test would establish coverage, not prove a previous defect.",
+      "actor": "Ji An",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-02T12:02:45+00:00",
+      "kind": "critique",
+      "title": "Test delivery exactly at the RetryLater deadline",
+      "body": "Prefer the retry-boundary regression: the existing test checks +30 and +61 seconds, leaving the exact deadline uncovered. Falsifiable claim: RetryLater(60) prevents delivery before +60 seconds, permits delivery at +60 seconds, and repeated ticks do not duplicate delivery.\nExtend test_rate_limit_is_retried using its fixed clock and fake sender: after the initial rate limit, restore the sender; tick at +59 seconds and assert zero sends; tick at +60 seconds and assert one send; repeat that tick and assert still one send. This distinguishes >= from > deadline handling without network access. Not executed.\nExact-deadline semantics remain unverified from the supplied source; confirm the contract before adopting. Ji Eun and Ji An identify the same useful expiration gap, but exclusive valid_until semantics are also unestablished; microsecond precision adds another assumption. Skeptic's idempotency proposal has weaker support: correction behavior does not establish duplicate-write semantics, and one recalled fact would not prove duplicate records were prevented. No current defect is demonstrated.",
+      "actor": "Regression",
+      "model": "gpt-6.1-sol",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-02T12:02:58+00:00",
+      "kind": "critique",
+      "title": "No change justified from supplied material",
+      "body": "The three boundary-test proposals target gaps in coverage, but none establishes a defect or the intended contract. Both expiration proposals depend on whether `valid_until` is exclusive; the retry proposal depends on whether delivery is allowed exactly at the retry deadline. The duplicate-fact proposal is weaker: the correction test shows `fact_key` supports historical replacement, not that identical writes must be idempotent. The shown tests do establish basic expiry, retry-after-delay, and correction behavior, but not those finer semantics.\nThe decisive regression would use fixed timestamps and assert behavior at the boundary only after confirming the contract in public implementation or documentation. For retry, test at +59 and +60 seconds; for fact expiry, test immediately before and exactly at `valid_until`. Until then, adding those expected outcomes risks locking in an unsupported assumption.\nNo implementation or specification beyond the supplied test file is included, so the correct boundary semantics and duplicate-write policy cannot be verified. Avoid changing tests based only on these proposals.",
+      "actor": "Skeptic",
+      "model": "gpt-6-luna",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-02T12:03:23+00:00",
+      "kind": "decision",
+      "title": "Test that rate-limited delivery does not retry early",
+      "body": "Proceed with a small harness experiment focused on the existing RetryLater(60) test. A retry at 59 seconds would violate the stated 60-second delay, but the current checks at 30 and 61 seconds would not detect that specific early retry. Exact-deadline eligibility remains unverified.\nUsing the existing fixed clock and fake sender, add a tick at +59 seconds and assert no delivery; retain the +61-second delivery assertion. In an isolated experiment, introduce an intentionally broken control that makes the retry eligible at +59 seconds and verify that the new assertion fails. No test has run.\nThis assumes RetryLater(60) specifies a minimum delay. The supplied test does not establish whether delivery is allowed exactly at +60 seconds, and it demonstrates no current defect. A passing regression would provide coverage, not evidence of a prior bug.",
+      "actor": "Ji Eun",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex",
+      "disposition": "advanced"
+    },
+    {
+      "at": "2026-12-02T12:03:24+00:00",
+      "kind": "idea",
+      "title": "Test the exact expiration boundary for stored facts",
+      "body": "The retry proposal identifies the same gap; retain its fixed-clock approach while deferring the unverified exact-deadline assertion.",
+      "actor": "Ji Eun",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex",
+      "disposition": "combined",
+      "author": "Ji Eun"
+    },
+    {
+      "at": "2026-12-02T12:03:25+00:00",
+      "kind": "idea",
+      "title": "Test the exact expiration boundary",
+      "body": "The critique supports checking the contract before asserting behavior exactly at the deadline.",
+      "actor": "Ji Eun",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex",
+      "disposition": "combined",
+      "author": "Ji An"
+    },
+    {
+      "at": "2026-12-02T12:03:25+00:00",
+      "kind": "idea",
+      "title": "Test the exact RetryLater deadline",
+      "body": "Its retry-boundary proposal provides a focused, deterministic regression; the experiment narrows it to an early-retry control.",
+      "actor": "Ji Eun",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex",
+      "disposition": "selected",
+      "author": "Regression"
+    },
+    {
+      "at": "2026-12-02T12:03:26+00:00",
+      "kind": "idea",
+      "title": "Test repeated fact creation for idempotency",
+      "body": "The critique correctly identifies unsupported exact-boundary and duplicate-write assumptions; neither is encoded in this experiment.",
+      "actor": "Ji Eun",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex",
+      "disposition": "combined",
+      "author": "Skeptic"
+    }
+  ],
+  "github": "",
+  "outcome": "",
+  "updated": "2026-12-02T12:03:26+00:00",
+  "nextFocus": "tests/test_assistant.py",
+  "decision": "advanced"
+}
