@@ -2,7 +2,7 @@
   "id": "20261202T000006867815Z",
   "topic": "Evaluation harnesses and measurable routing changes",
   "started": "2026-12-02T00:00:06+00:00",
-  "state": "running",
+  "state": "failed",
   "base": "fffb922046e4d68a5f3b8e4d73ddb2a4fa7e553c",
   "target": "app/assistant_mcp.py",
   "verified": false,
@@ -259,11 +259,63 @@
       "provider": "openai-codex",
       "disposition": "combined",
       "author": "Patch"
+    },
+    {
+      "at": "2026-12-02T00:03:53+00:00",
+      "kind": "github",
+      "title": "Debate recorded on Planet",
+      "body": "",
+      "actor": "Lab",
+      "model": "",
+      "url": "https://github.com/Deceptrax123/Planet/tree/improvement/20261202T000006867815Z",
+      "provider": ""
+    },
+    {
+      "at": "2026-12-02T00:04:02+00:00",
+      "kind": "check",
+      "title": "Candidate construction retry",
+      "body": "Candidate needs a bounded code change and a standalone unittest",
+      "actor": "Lab",
+      "model": "",
+      "url": "",
+      "provider": ""
+    },
+    {
+      "at": "2026-12-02T00:04:15+00:00",
+      "kind": "check",
+      "title": "Candidate construction failed",
+      "body": "Candidate needs a bounded code change and a standalone unittest",
+      "actor": "Lab",
+      "model": "",
+      "url": "",
+      "provider": ""
+    },
+    {
+      "at": "2026-12-02T00:04:16+00:00",
+      "kind": "check",
+      "title": "Cycle stopped",
+      "body": "ValueError",
+      "actor": "Lab",
+      "model": "",
+      "url": "",
+      "provider": ""
+    },
+    {
+      "at": "2026-12-02T00:04:17+00:00",
+      "kind": "outcome",
+      "title": "Cycle failed",
+      "body": "ValueError",
+      "actor": "Lab",
+      "model": "",
+      "url": "",
+      "provider": "",
+      "disposition": "failed"
     }
   ],
-  "github": "",
-  "outcome": "",
-  "updated": "2026-12-02T00:03:47+00:00",
+  "github": "https://github.com/Deceptrax123/Planet/tree/improvement/20261202T000006867815Z",
+  "outcome": "ValueError",
+  "updated": "2026-12-02T00:04:17+00:00",
   "nextFocus": "app/assistant_mcp.py",
-  "decision": "advanced"
+  "decision": "advanced",
+  "publishedCommit": "78e73bc16a1cc5a3920ceb72f62182b82f42add9"
 }
