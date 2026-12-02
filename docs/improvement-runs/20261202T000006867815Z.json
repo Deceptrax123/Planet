@@ -1,0 +1,269 @@
+{
+  "id": "20261202T000006867815Z",
+  "topic": "Evaluation harnesses and measurable routing changes",
+  "started": "2026-12-02T00:00:06+00:00",
+  "state": "running",
+  "base": "fffb922046e4d68a5f3b8e4d73ddb2a4fa7e553c",
+  "target": "app/assistant_mcp.py",
+  "verified": false,
+  "events": [
+    {
+      "at": "2026-12-02T00:00:06+00:00",
+      "kind": "evidence",
+      "title": "Public Planet source selected",
+      "body": "Evaluation harnesses and measurable routing changes\napp/assistant_mcp.py",
+      "actor": "Lab",
+      "model": "",
+      "url": "https://github.com/Deceptrax123/Planet/blob/fffb922046e4d68a5f3b8e4d73ddb2a4fa7e553c/app/assistant_mcp.py",
+      "provider": ""
+    },
+    {
+      "at": "2026-12-02T00:00:08+00:00",
+      "kind": "evidence",
+      "title": "SWE-bench",
+      "body": "Measure engineering work with executable repository tests.",
+      "actor": "Lab",
+      "model": "",
+      "url": "https://arxiv.org/abs/2310.06770",
+      "provider": ""
+    },
+    {
+      "at": "2026-12-02T00:00:10+00:00",
+      "kind": "evidence",
+      "title": "Related research from OpenAlex",
+      "body": "Agentic Harness Engineering: Observability-Driven Automatic Evolution of Coding-Agent Harnesses (2026) https://doi.org/10.48550/arxiv.2604.25850\nPower Systems Agent Benchmark: Executable Evaluation of AI Agents in Electric Power Engineering (2026) https://doi.org/10.48550/arxiv.2606.20950\nBeyond Executable Models: The Pufibara Agent Harness and the Modelica Agent Workflow Benchmark for Physical System Modeling (2026) https://doi.org/10.48550/arxiv.2608.23653",
+      "actor": "Lab",
+      "model": "",
+      "url": "",
+      "provider": ""
+    },
+    {
+      "at": "2026-12-02T00:00:24+00:00",
+      "kind": "team",
+      "title": "Selected teammates and models",
+      "body": "Lead seat: gpt-6.1-terra\neval · gpt-6.1-sol\nrouting · gpt-6-astra",
+      "actor": "Ji Eun",
+      "model": "gpt-6-luna",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-02T00:00:36+00:00",
+      "kind": "team",
+      "title": "Selected teammates and models",
+      "body": "Lead seat: gpt-6.1-terra\nRegression · gpt-6.1-sol\nPatch · gpt-6-luna",
+      "actor": "Ji An",
+      "model": "gpt-6.1-sol",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-02T00:00:46+00:00",
+      "kind": "proposal",
+      "title": "Contain broker response serialization failures",
+      "body": "In app/assistant_mcp.py, handle serialization errors from json.dumps(result) as tool errors so one non-JSON-serializable broker result does not terminate the MCP server and interrupt later requests. The current handler catches ValueError and OSError, but json.dumps can raise TypeError. Preserve the existing model defaults.\nAdd a deterministic, network-free regression that replaces request with a stub returning an unserializable object, sends a tools/call followed by ping, and verifies the call returns isError and ping still succeeds. The claim is falsified if the unmodified server passes this regression or the change fails it. No tests were executed.\nReturn a fixed serialization-error message rather than the exception text, which may reveal broker data. This proposal is based solely on the supplied source; broker result types and existing test coverage were not inspected.",
+      "actor": "Ji Eun",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-02T00:00:56+00:00",
+      "kind": "proposal",
+      "title": "Test research-tool timeout routing",
+      "body": "Propose a deterministic regression test for tools/call: stub the broker request function, call one research tool and one non-research tool with valid arguments, and assert that only the research call receives timeout=130. The supplied source supports this routing distinction, but does not establish that it improves real-world reliability.\nRun the test offline with the broker stubbed. Assert the forwarded tool names and arguments as well as the timeout keyword. This measures the routing behavior directly without invoking SSH or changing live model defaults.\nThe claim is falsified if either call is routed with the wrong timeout or arguments. A passing test confirms only facade routing; it does not prove that a research operation completes within 130 seconds.",
+      "actor": "Ji An",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-02T00:01:11+00:00",
+      "kind": "proposal",
+      "title": "Add an offline schema/error boundary regression",
+      "body": "Add a table-driven regression to tests/test_input_validation.py for assistant_mcp.handle(), replacing request with a recording stub. The supplied source shows schema validation occurs before the broker-error handler. No production or live model default change is warranted. Existing test contents were not supplied, so coverage gaps remain unverified.\nAssert invalid memory_record arguments—missing topic, an extra field, confirmed=1, confidence above 1 or nonfinite, and recurrence.weekdays=[7]—raise ValueError and make zero broker calls. Assert valid arguments reach the stub exactly once. Have the stub raise ValueError and OSError with a 400-character message; each must return isError=true with text truncated to 300 characters. Use no network or real broker.\nClaim: this regression detects invalid arguments reaching the broker and changes to the validation-versus-broker error boundary. Falsify it by temporarily bypassing _validate_schema or moving validation inside the try block: the corresponding assertions must fail. If equivalent tests already exist, adding duplicate coverage is not justified. Execution and existing coverage were not verified.",
+      "actor": "eval",
+      "model": "gpt-6.1-sol",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-02T00:01:34+00:00",
+      "kind": "proposal",
+      "title": "Make broker timeout routing explicit",
+      "body": "Replace name.startswith('research_') with an explicit set of the six currently registered research tools. Preserve timeout=130 for those tools and omit the timeout argument for all others. The supplied code currently makes timeout policy depend on naming; explicit membership prevents future tools from silently inheriting the longer budget. No live model defaults change.\nAdd a deterministic, network-free table-driven test with a recording broker stub and mocked pause-file check. Exercise all registered tools with valid arguments: each research tool must forward exactly once with timeout=130; every other tool must omit timeout. Also test the timeout selector with an unlisted research-prefixed name: it must select the default. Do not register or dispatch that synthetic tool.\nThe explicit set must be maintained when tools are added. Falsify behavioral preservation if any existing tool changes its broker arguments or timeout. Reject the proposed policy if every future research-prefixed tool is intentionally required to inherit 130 seconds. Tests are proposed, not executed; the supplied source establishes no current latency improvement.",
+      "actor": "routing",
+      "model": "gpt-6-astra",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-02T00:01:51+00:00",
+      "kind": "proposal",
+      "title": "Add deterministic offline MCP dispatch regression tests",
+      "body": "One concrete change: add tests/test_assistant_mcp.py using unittest and mocks; preserve production routing and live model defaults. The supplied source supports the claim that valid calls dispatch once, schema-invalid calls never dispatch, and every declared research_* tool receives timeout=130.\nMock assistant_mcp.request and Path.exists; use minimal valid arguments for each declared tool. Assert: (1) missing required fields, extra fields, wrong types, booleans as integers, out-of-range values, invalid enums, nested recurrence errors, and non-finite confidence raise ValueError without dispatch; boundary values pass. (2) Each valid tool forwards its exact name and arguments once; research tools receive timeout=130 and other tools receive no timeout keyword. (3) A mocked stop marker blocks research_submit without dispatch. (4) Broker ValueError/OSError return isError=true with text capped at 300 characters; successful results serialize as JSON text. (5) Run main() against in-memory byte input and captured output: invalid arguments produce JSON-RPC error -32602 wi\nThe claims are falsified by any counterexample in this matrix, including unexpected dispatch, incorrect timeout routing, or mismatched error envelopes. Tests must patch dependencies where assistant_mcp looks them up. This verifies facade behavior only; it does not establish broker reliability or improved model task success. SWE-bench motivates executable repository checks but supplies no evidence that routing should change.",
+      "actor": "Regression",
+      "model": "gpt-6.1-sol",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-02T00:02:01+00:00",
+      "kind": "proposal",
+      "title": "Add deterministic regression coverage for MCP argument validation",
+      "body": "In `app/assistant_mcp.py`, `_validate_schema` checks types, enums, bounds, required keys, and unexpected object fields. A minimal improvement is to add offline tests for these existing guarantees, including that booleans are rejected as integers and non-finite floats are rejected as numbers. This measures a concrete property without changing routing or live defaults.\nFalsifiable claim: invalid tool arguments are rejected before `request()` is called. Add tests that pass malformed `tools/call` arguments through `handle()` and assert `ValueError` plus a mocked request call count of zero; include a valid boundary case. The claim is falsified if any invalid case reaches `request()` or a valid boundary case is rejected.\nThe supplied source supports the validation behavior, but provides no test harness or neighboring tests to confirm the best test location. This proposal does not establish a routing change.",
+      "actor": "Patch",
+      "model": "gpt-6-luna",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-02T00:02:14+00:00",
+      "kind": "critique",
+      "title": "Prioritize an offline MCP serialization regression",
+      "body": "The supplied source supports fixing one concrete failure: json.dumps(result) can raise TypeError, which escapes handle(). main() catches it and returns a JSON-RPC error, so the original claim that this case terminates the server is incorrect. The improvement would instead provide a consistent tool-error response. Catch serialization failures narrowly and return a fixed message. Ji An’s timeout test and the validation proposals are supported but establish existing behavior, not an observed reliability gain; check for equivalent coverage before adding them. The broad Regression proposal duplicates those tests and its supplied test description is truncated. Routing’s explicit set adds maintenance cost without evidence that the current prefix policy is wrong. SWE-bench supp\nWith request stubbed to return an unserializable object, send a valid tools/call followed by ping through main() using in-memory streams. Assert the call returns isError with a fixed message and ping succeeds. The current code should fail the tool-error assertion while passing ping. Also test a serializable result to preserve normal behavior. No network or live model changes are needed; tests were not executed.\nBroker result types and existing tests were not supplied, so the frequency of this failure and any coverage gap are unknown. The regression measures the facade response, not broker reliability or model task success.",
+      "actor": "Ji Eun",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-02T00:02:25+00:00",
+      "kind": "critique",
+      "title": "Prefer an offline dispatch regression; defer routing changes",
+      "body": "The supplied source supports testing current timeout routing, but does not show that changing the prefix rule improves reliability. The routing proposal introduces a maintenance obligation without evidence that future research-prefixed tools should use a different budget. The schema and broader dispatch proposals are useful only where existing coverage is absent; that coverage was not supplied. Ji Eun’s serialization claim needs correction: when json.dumps(result) raises TypeError, main() catches it and returns a JSON-RPC error, so that failure alone does not terminate the server. Returning a tool error instead would be a protocol-behavior change, not a demonstrated availability fix.\nUse a stubbed broker and an offline, table-driven test covering every registered tool: verify exact forwarded names and arguments, timeout=130 for research-prefixed tools, and no timeout keyword for the others. Separately send an unserializable broker result followed by ping through main(); assert the actual error envelope and that ping succeeds. These tests are falsified by any mismatch and require no network.\nNo tests were executed and existing coverage was not inspected. Passing tests establish facade behavior, not research-job completion or improved engineering outcomes. SWE-bench motivates executable evaluation but does not establish that either proposed production change is beneficial.",
+      "actor": "Ji An",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-02T00:02:39+00:00",
+      "kind": "critique",
+      "title": "Offline regression for schema and error boundaries",
+      "body": "Prefer eval/Patch’s focused tests; preserve production routing and model defaults. Only test paths were supplied, so existing coverage and the correct test location remain unverified. Ji Eun’s server-termination claim is contradicted by main(): it catches TypeError and continues processing input. Returning isError for serialization failures would change error classification, not establish server survival. Ji An’s timeout test measures existing behavior appropriately. routing’s explicit set adds maintenance without evidence of a current defect. Regression’s broader matrix is useful but exceeds the smallest decisive test.\nMock assistant_mcp.request where looked up. Table-test missing required fields, extra fields, confirmed=1, nonfinite/out-of-range confidence, and recurrence.weekdays=[7]: handle() must raise ValueError with zero broker calls. A valid boundary case must dispatch exactly once. Stub broker ValueError and OSError with 400-character messages: assert isError=true and exactly 300 characters of error text. Exercise main() with in-memory byte input containing an invalid call followed by ping: assert error code -32602, then a successful ping. Separately, an unserializable broker result followed by ping should demonstrate that the existing loop survives. No network or real broker.\nTests were neither inspected nor executed, as tool use was prohibited. Reject duplicate coverage if equivalent repository tests exist. Decisive mutation checks: bypassing validation must fail the zero-dispatch assertions; moving validation inside the broker try block must fail the expected error-boundary assertions. SWE-bench motivates executable repository checks but provides no evidence for changing this timeout policy.",
+      "actor": "eval",
+      "model": "gpt-6.1-sol",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-02T00:03:04+00:00",
+      "kind": "critique",
+      "title": "Verify timeout routing before changing policy",
+      "body": "Prefer Ji An’s regression expanded to all registered tools, plus Regression’s pause-marker case. Current source assigns timeout=130 to six research tools and omits timeout for others; no evidence warrants changing this policy or live model defaults. Explicit membership adds maintenance cost without a demonstrated current defect. Ji Eun’s termination claim is incorrect: main() catches serialization TypeError and continues; returning isError would change the error envelope. Eval and Patch offer useful but overlapping validation coverage outside the routing focus. Regression’s supplied proposal is truncated. SWE-bench motivates executable checks, not a particular timeout policy; bibliographic metadata supplies no supporting results.\nPropose an offline table-driven repository test using a recording request stub and mocked Path.exists. For every registered tool, supply valid arguments and assert exactly one call with unchanged name/arguments: timeout=130 for the six research tools, no timeout keyword otherwise. With the pause marker present, assert research_submit returns isError and makes zero broker calls while other research tools still dispatch. Deliberately remove the research timeout or apply it globally; each mutation must fail the test. Separately, an unserializable broker result followed by ping through main() should demonstrate that the existing server continues.\nNo tools called or tests executed; existing coverage is unknown. Add tests only where coverage is missing. These checks establish dispatch contracts, not elapsed-time enforcement, SSH reliability, or engineering task success. Broker implementation and measured timing evidence are needed before changing timeout values.",
+      "actor": "routing",
+      "model": "gpt-6-astra",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-02T00:03:19+00:00",
+      "kind": "critique",
+      "title": "Offline MCP regression suite; retain current routing",
+      "body": "Add repository tests with unittest mocks; no production change is supported yet. Ji An, eval, and Patch propose source-supported checks, though existing coverage is unknown. Ji Eun’s termination claim is contradicted by main(), which catches TypeError: serialization failure currently produces a JSON-RPC error and processing continues. Returning isError instead is a separate contract choice. The explicit routing set adds maintenance cost without evidence that prefix-based policy is wrong. SWE-bench motivates executable checks, not this routing change.\nPatch assistant_mcp.request and Path.exists where looked up. Table-test every declared tool with valid arguments: exactly one dispatch, exact arguments, timeout=130 for all six research tools, and no timeout keyword otherwise. Test missing/extra fields, wrong types, bool-as-integer, invalid enums, bounds, nested recurrence, and nonfinite confidence: ValueError and zero dispatch; valid boundaries pass. Mock the stop marker: research_submit returns isError without dispatch. Broker ValueError/OSError must return isError with text capped at 300 characters; successful results must round-trip through JSON text. Drive main() with in-memory byte input containing invalid arguments, an unserializable broker result, and a subsequent ping: both failures produce -32602 and ping succ\nNo tools or code were executed. Existing tests and import conventions were not inspected; avoid duplicate coverage. Passing tests establish facade contracts only, not SSH reliability, latency improvement, or model task success. Keep live model defaults unchanged.",
+      "actor": "Regression",
+      "model": "gpt-6.1-sol",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-02T00:03:30+00:00",
+      "kind": "critique",
+      "title": "Prefer focused timeout-routing coverage",
+      "body": "The timeout-routing proposal has the clearest measurable routing claim: `handle()` passes `timeout=130` to names beginning with `research_` and omits it for other tools. A recording stub can verify that exact behavior without SSH or model calls. The explicit-set proposal adds policy without evidence that prefix routing is currently harmful; the broader dispatch matrix is useful but overlaps the focused schema-validation proposal. Serialization hardening identifies a plausible `TypeError` gap, but its fixed-error wording and impact are not established by the supplied source.\nUse a deterministic test for one registered research tool and one non-research tool, asserting exact broker name/arguments and timeout keyword. To evaluate proposals independently, separately test malformed arguments never dispatch, and an unserializable broker result followed by `ping` to determine whether serialization currently terminates the server. No tests were run.\nA passing timeout test confirms only the current facade contract; it does not demonstrate improved operation success. The supplied material does not show existing test coverage, so inspect it before adding duplicate tests. The unlisted research-prefixed case in the explicit-set proposal requires a selector abstraction not present in the source.",
+      "actor": "Patch",
+      "model": "gpt-6-luna",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-02T00:03:43+00:00",
+      "kind": "decision",
+      "title": "Test MCP timeout routing offline",
+      "body": "Select a harness experiment for the current dispatch contract. The supplied source assigns timeout=130 to research-prefixed tools and omits the timeout argument for other tools. There is no evidence yet that changing this policy improves reliability.\nUsing a recording broker stub and a mocked pause-marker check, exercise every registered tool with valid arguments. Assert exactly one dispatch with unchanged name and arguments, timeout=130 for each research tool, and no timeout keyword for other tools. Intentionally remove the research timeout and then apply it globally; each mutation must make the test fail. Check existing coverage before adding a test. No test has run.\nThis measures facade routing, not elapsed-time enforcement, SSH reliability, or task success. Existing coverage is unknown. Keep live model defaults unchanged.",
+      "actor": "Ji Eun",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex",
+      "disposition": "advanced"
+    },
+    {
+      "at": "2026-12-02T00:03:44+00:00",
+      "kind": "idea",
+      "title": "Contain broker response serialization failures",
+      "body": "Serialization TypeError is caught by main(), so server termination is not established. Changing its error envelope needs evidence of a practical contract benefit.",
+      "actor": "Ji Eun",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex",
+      "disposition": "deferred",
+      "author": "Ji Eun"
+    },
+    {
+      "at": "2026-12-02T00:03:45+00:00",
+      "kind": "idea",
+      "title": "Test research-tool timeout routing",
+      "body": "The offline timeout test directly measures the existing routing contract and has clear failure conditions.",
+      "actor": "Ji Eun",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex",
+      "disposition": "selected",
+      "author": "Ji An"
+    },
+    {
+      "at": "2026-12-02T00:03:45+00:00",
+      "kind": "idea",
+      "title": "Add an offline schema/error boundary regression",
+      "body": "Schema and error-boundary tests are useful if coverage is missing, but are outside the selected focused experiment.",
+      "actor": "Ji Eun",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex",
+      "disposition": "deferred",
+      "author": "eval"
+    },
+    {
+      "at": "2026-12-02T00:03:46+00:00",
+      "kind": "idea",
+      "title": "Make broker timeout routing explicit",
+      "body": "Its all-tools matrix and timeout mutations strengthen the selected harness; its earlier explicit-set policy change lacks evidence.",
+      "actor": "Ji Eun",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex",
+      "disposition": "combined",
+      "author": "routing"
+    },
+    {
+      "at": "2026-12-02T00:03:47+00:00",
+      "kind": "idea",
+      "title": "Add deterministic offline MCP dispatch regression tests",
+      "body": "Its exact-dispatch assertions strengthen the selected test; the broader validation matrix is deferred.",
+      "actor": "Ji Eun",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex",
+      "disposition": "combined",
+      "author": "Regression"
+    },
+    {
+      "at": "2026-12-02T00:03:47+00:00",
+      "kind": "idea",
+      "title": "Add deterministic regression coverage for MCP argument validation",
+      "body": "Its focused timeout-routing rationale supports the selected experiment; the all-tools matrix gives wider contract coverage.",
+      "actor": "Ji Eun",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex",
+      "disposition": "combined",
+      "author": "Patch"
+    }
+  ],
+  "github": "",
+  "outcome": "",
+  "updated": "2026-12-02T00:03:47+00:00",
+  "nextFocus": "app/assistant_mcp.py",
+  "decision": "advanced"
+}
