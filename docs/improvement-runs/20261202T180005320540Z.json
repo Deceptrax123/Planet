@@ -2,7 +2,7 @@
   "id": "20261202T180005320540Z",
   "topic": "Reliable Codex app-server diagnostics",
   "started": "2026-12-02T18:00:05+00:00",
-  "state": "running",
+  "state": "rejected",
   "base": "fffb922046e4d68a5f3b8e4d73ddb2a4fa7e553c",
   "target": "app/codex_rpc.py",
   "verified": false,
@@ -259,11 +259,64 @@
       "provider": "openai-codex",
       "disposition": "combined",
       "author": "regression"
+    },
+    {
+      "at": "2026-12-02T18:04:49+00:00",
+      "kind": "github",
+      "title": "Debate recorded on Planet",
+      "body": "",
+      "actor": "Lab",
+      "model": "",
+      "url": "https://github.com/Deceptrax123/Planet/tree/improvement/20261202T180005320540Z",
+      "provider": ""
+    },
+    {
+      "at": "2026-12-02T18:05:51+00:00",
+      "kind": "check",
+      "title": "Baseline regression control",
+      "body": "The new test failed on the control.\nRan 77 tests in 3.311s",
+      "actor": "Lab",
+      "model": "",
+      "url": "",
+      "provider": ""
+    },
+    {
+      "at": "2026-12-02T18:06:00+00:00",
+      "kind": "candidate",
+      "title": "Release resources after failed CodexRPC startup",
+      "body": "Isolated candidate c_5909912fc78b1b5a35f9df77",
+      "actor": "regression",
+      "model": "gpt-6.1-sol",
+      "url": "https://github.com/Deceptrax123/Planet/commit/09951d793bb08f304e36a2da02b13df833c7f869",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-02T18:06:01+00:00",
+      "kind": "check",
+      "title": "Candidate regression suite failed",
+      "body": "Ran 77 tests in 3.513s",
+      "actor": "Lab",
+      "model": "",
+      "url": "",
+      "provider": ""
+    },
+    {
+      "at": "2026-12-02T18:06:02+00:00",
+      "kind": "outcome",
+      "title": "Idea rejected",
+      "body": "The experiment did not establish a repeatable improvement.",
+      "actor": "Lab",
+      "model": "",
+      "url": "",
+      "provider": "",
+      "disposition": "rejected"
     }
   ],
-  "github": "",
-  "outcome": "",
-  "updated": "2026-12-02T18:04:43+00:00",
+  "github": "https://github.com/Deceptrax123/Planet/tree/improvement/20261202T180005320540Z",
+  "outcome": "The experiment did not establish a repeatable improvement.",
+  "updated": "2026-12-02T18:06:02+00:00",
   "nextFocus": "app/codex_rpc.py",
-  "decision": "advanced"
+  "decision": "advanced",
+  "publishedCommit": "cf7041d1358fac6582fcf41802208eb1c7c6f65d",
+  "candidateCommit": "09951d793bb08f304e36a2da02b13df833c7f869"
 }
