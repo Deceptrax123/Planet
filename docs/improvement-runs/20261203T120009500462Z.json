@@ -2,7 +2,7 @@
   "id": "20261203T120009500462Z",
   "topic": "Improvement proposal for tests/test_whatsapp.py",
   "started": "2026-12-03T12:00:09+00:00",
-  "state": "running",
+  "state": "rejected",
   "base": "fffb922046e4d68a5f3b8e4d73ddb2a4fa7e553c",
   "target": "tests/test_whatsapp.py",
   "verified": false,
@@ -259,11 +259,96 @@
       "provider": "openai-codex",
       "disposition": "combined",
       "author": "Examiner"
+    },
+    {
+      "at": "2026-12-03T12:04:31+00:00",
+      "kind": "github",
+      "title": "Debate recorded on Planet",
+      "body": "",
+      "actor": "Lab",
+      "model": "",
+      "url": "https://github.com/Deceptrax123/Planet/tree/improvement/20261203T120009500462Z",
+      "provider": ""
+    },
+    {
+      "at": "2026-12-03T12:04:56+00:00",
+      "kind": "check",
+      "title": "Candidate construction retry",
+      "body": "Candidate needs a bounded code change and a standalone unittest",
+      "actor": "Lab",
+      "model": "",
+      "url": "",
+      "provider": ""
+    },
+    {
+      "at": "2026-12-03T12:05:38+00:00",
+      "kind": "check",
+      "title": "Mutation control",
+      "body": "The new test failed on the control.\nRan 70 tests in 3.200s",
+      "actor": "Lab",
+      "model": "",
+      "url": "",
+      "provider": ""
+    },
+    {
+      "at": "2026-12-03T12:06:00+00:00",
+      "kind": "candidate",
+      "title": "Check timeout exception text for confidential details",
+      "body": "Isolated candidate c_1c8ba4f605fd4805bcaa0ffb",
+      "actor": "test reviewer",
+      "model": "gpt-6.1-terra",
+      "url": "https://github.com/Deceptrax123/Planet/commit/0d750675ba572ad450ec61eb4e5f4976b7ad0ba1",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-03T12:06:01+00:00",
+      "kind": "check",
+      "title": "Candidate regression suite passed",
+      "body": "Ran 70 tests in 3.812s\n# tests 32\n# pass 32\n# fail 0\nMAINTENANCE_CHECKS_PASSED",
+      "actor": "Lab",
+      "model": "",
+      "url": "",
+      "provider": ""
+    },
+    {
+      "at": "2026-12-03T12:06:14+00:00",
+      "kind": "review",
+      "title": "Requested changes",
+      "body": "The direct confidentiality assertion usefully guards existing behavior without network access. However, the mutation changes a test expectation, not production behavior; the meta-test detects that altered expectation, so the reported runs do not establish meaningful behavioral mutation coverage. Keep the direct assertNotIn check in tests/test_whatsapp.py, remove the test-running-test wrapper, and validate against an intentional production mutation that includes the timeout’s private text in the raised exception.",
+      "actor": "Ji An",
+      "model": "gpt-6.1-sol",
+      "url": "",
+      "provider": "openai-codex",
+      "verdict": "request_changes"
+    },
+    {
+      "at": "2026-12-03T12:06:26+00:00",
+      "kind": "review",
+      "title": "Requested changes",
+      "body": "The direct regression usefully asserts that timeout errors omit the private response. However, the mutation changes only a test expectation, and the second regression detects it by rerunning that test. This demonstrates an incompatible assertion, not detection of a behavioral defect. Strengthen the existing timeout test with assertNotIn, then validate against an intentional production mutation that includes the underlying timeout text in the raised exception.",
+      "actor": "Sol reviewer",
+      "model": "gpt-6.1-sol",
+      "url": "",
+      "provider": "openai-codex",
+      "verdict": "request_changes"
+    },
+    {
+      "at": "2026-12-03T12:06:27+00:00",
+      "kind": "outcome",
+      "title": "Idea rejected",
+      "body": "A reviewer requested changes after the candidate passed its tests.",
+      "actor": "Lab",
+      "model": "",
+      "url": "",
+      "provider": "",
+      "disposition": "rejected"
     }
   ],
-  "github": "",
-  "outcome": "",
-  "updated": "2026-12-03T12:04:26+00:00",
+  "github": "https://github.com/Deceptrax123/Planet/tree/improvement/20261203T120009500462Z",
+  "outcome": "A reviewer requested changes after the candidate passed its tests.",
+  "updated": "2026-12-03T12:06:27+00:00",
   "nextFocus": "tests/test_whatsapp.py",
-  "decision": "advanced"
+  "decision": "advanced",
+  "publishedCommit": "4b9809896beef7592d3b03e2f4394ab5de8e18fb",
+  "candidateCommit": "0d750675ba572ad450ec61eb4e5f4976b7ad0ba1"
 }
