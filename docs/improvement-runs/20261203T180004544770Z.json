@@ -1,0 +1,269 @@
+{
+  "id": "20261203T180004544770Z",
+  "topic": "Reliable Codex app-server diagnostics",
+  "started": "2026-12-03T18:00:04+00:00",
+  "state": "running",
+  "base": "fffb922046e4d68a5f3b8e4d73ddb2a4fa7e553c",
+  "target": "app/codex_rpc.py",
+  "verified": false,
+  "events": [
+    {
+      "at": "2026-12-03T18:00:04+00:00",
+      "kind": "evidence",
+      "title": "Public Planet source selected",
+      "body": "Reliable Codex app-server diagnostics\napp/codex_rpc.py",
+      "actor": "Lab",
+      "model": "",
+      "url": "https://github.com/Deceptrax123/Planet/blob/fffb922046e4d68a5f3b8e4d73ddb2a4fa7e553c/app/codex_rpc.py",
+      "provider": ""
+    },
+    {
+      "at": "2026-12-03T18:00:06+00:00",
+      "kind": "evidence",
+      "title": "Self-Refine",
+      "body": "Iterative feedback motivates a critic pass and a revised proposal.",
+      "actor": "Lab",
+      "model": "",
+      "url": "https://arxiv.org/abs/2303.17651",
+      "provider": ""
+    },
+    {
+      "at": "2026-12-03T18:00:08+00:00",
+      "kind": "evidence",
+      "title": "Related research from OpenAlex",
+      "body": "OpenHands: An Open Platform for AI Software Developers as Generalist Agents (2025) https://doi.org/10.48550/arxiv.2407.16741\nSWE-Search: Enhancing Software Agents with Monte Carlo Tree Search and Iterative Refinement (2025) https://doi.org/10.48550/arxiv.2410.20285\nAutonomous AI and Agentic Testing Agents: A Multi-Agent Architecture for Self-Directed Software Quality Assurance (2025) https://doi.org/10.51219/jaimld/urvish-gajjar/687",
+      "actor": "Lab",
+      "model": "",
+      "url": "",
+      "provider": ""
+    },
+    {
+      "at": "2026-12-03T18:00:32+00:00",
+      "kind": "team",
+      "title": "Selected teammates and models",
+      "body": "Lead seat: gpt-6.1-terra\ncritic · gpt-6-astra\ntest reviewer · gpt-6.1-sol\nimplementation lead · gpt-6-sol",
+      "actor": "Ji Eun",
+      "model": "gpt-6-luna",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-03T18:00:47+00:00",
+      "kind": "team",
+      "title": "Selected teammates and models",
+      "body": "Lead seat: gpt-6.1-sol\nregression · gpt-6-luna",
+      "actor": "Ji An",
+      "model": "gpt-6.1-sol",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-03T18:01:00+00:00",
+      "kind": "proposal",
+      "title": "Clean up the app-server when initialization fails",
+      "body": "The constructor starts a subprocess before calling initialize, but an initialization timeout or RPC error exits the constructor without calling close(). Wrap initialization in exception-safe cleanup that closes the selector and pipes, terminates and reaps the child, then re-raises the original error. A critic pass narrows the proposal to constructor failure: the supplied code does not establish that normal shutdown is unreliable.\nUse a fake subprocess and selector with no network or real Codex binary. Make initialize raise a timeout and assert that the child is terminated and reaped, resources are closed, and the original timeout reaches the caller. Also check that successful initialization leaves the child running.\nThe claim would be falsified if the deterministic test showed the child was already reaped and resources closed after initialization fails, or if the proposed cleanup could not preserve the original error. Cleanup must also tolerate a child that has already exited.",
+      "actor": "Ji Eun",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-03T18:01:27+00:00",
+      "kind": "proposal",
+      "title": "Use the remaining RPC timeout without a 100 ms floor",
+      "body": "Ji An: In app/codex_rpc.py, call() passes max(0.1, deadline - time.monotonic()) to read(). With 40 ms remaining, it permits a 100 ms read. Change the loop to compute remaining once, raise TimeoutError when remaining <= 0, and otherwise call read(remaining). Preserve model defaults.\nUse a fake monotonic clock and stub send/read; no subprocess or network. Set timeout=1 and advance the clock to 0.96 after establishing a deadline of 1. Assert read receives approximately 0.04, not 0.1. Have read advance by its supplied timeout and raise TimeoutError. Also verify an already-expired deadline never calls read. The claim is falsified if the existing code already passes only the remaining budget in this fixture.\nCritic pass: removing the floor cannot guarantee exact wall-clock completion because scheduling, writes, and parsing can add delay. Revised claim: this change removes an explicit source of excess read waiting; it does not establish a hard end-to-end deadline. Tests are proposed, not executed.",
+      "actor": "Ji An",
+      "model": "gpt-6.1-sol",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-03T18:01:49+00:00",
+      "kind": "proposal",
+      "title": "Clean up CodexRPC when initialization fails",
+      "body": "The supplied constructor starts a process and selector before calling initialize and sending initialized. If either operation raises, construction fails without calling close(), potentially leaving resources open. Add an exception handler around the handshake that performs best-effort cleanup and re-raises the original exception. Keep handshake parameters and live model defaults unchanged. Other visible concerns—unbounded notification retention and the 0.1-second timeout floor—should remain separate changes.\nUse mocked Popen, selector, and handshake operations; no subprocess or network. Inject failures independently in initialize and the initialized send. Assert selector closure, process termination and wait, and preservation of the original exception. Simulate wait timing out and assert kill followed by wait. Also verify successful initialization performs no cleanup. The proposal fails its regression if any failure path skips cleanup or replaces the original exception.\nCleanup can itself raise and mask the diagnostic failure, so preserve the handshake exception explicitly. The supplied source supports this failure-path gap; it does not establish how often it occurs in practice. Tests are proposed, not executed.",
+      "actor": "critic",
+      "model": "gpt-6-astra",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-03T18:02:10+00:00",
+      "kind": "proposal",
+      "title": "Regression proposal: clean up failed CodexRPC initialization",
+      "body": "Wrap initialization handshake in exception-safe cleanup that closes the selector, terminates and reaps the child, and preserves the original exception. Evidence: __init__ starts the process and registers stdout before calling initialize; a handshake failure currently leaves resources open. Public test bodies were not supplied, so existing coverage is unverified.\nAdd a deterministic unit test using fake Popen and selector objects, with call(\"initialize\", ...) raising a sentinel TimeoutError. Assert constructor propagation of that same exception, selector closure, child termination and wait, and no initialized notification. Simulate wait raising subprocess.TimeoutExpired and assert kill followed by wait. No network or real child process is needed. Falsifier: either failure path leaves the child unreaped, leaves the selector open, or replaces the sentinel exception.\nCleanup can itself fail and mask the diagnostic error; preserve the handshake exception. Critic pass: normal shutdown coverage alone would miss constructor failures, so exercise construction directly. Keep live model defaults unchanged.",
+      "actor": "test reviewer",
+      "model": "gpt-6.1-sol",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-03T18:02:22+00:00",
+      "kind": "proposal",
+      "title": "Report early app-server exit during RPC calls",
+      "body": "In `CodexRPC.read`, when `os.read` returns EOF, include the process return code in the `RuntimeError` after polling the process. This gives a failed `initialize` or later call a useful lifecycle diagnostic without changing the live model defaults or RPC behavior. The source currently reports only `Codex app-server exited` and discards stderr.\nUse a fake process and stdout pipe that reaches EOF; assert the error includes its known nonzero exit code. Keep the test local and deterministic.\nA pipe can close before the process exits, so the return code may be unavailable. Report that case as unknown. The proposal is falsified if EOF errors already expose an exit code through the public caller, or the regression shows `poll()` cannot reliably provide one at EOF.",
+      "actor": "implementation lead",
+      "model": "gpt-6-sol",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-03T18:02:35+00:00",
+      "kind": "proposal",
+      "title": "Preserve JSON-RPC messages received together",
+      "body": "In `app/codex_rpc.py`, the reader buffers arbitrary stdout chunks, but `read()` consumes only one newline-delimited message. `call()` then appends every nonmatching message—including notifications and responses for other calls—to `notifications`. The strongest supported defect is loss of distinction between notifications and unrelated RPC responses, which can make diagnostics misleading when several messages arrive in one read. Minimal fix: classify messages with no `id` as notifications, and retain or separately queue messages with an `id` that does not match the active call.\nProposed deterministic, network-free regression: use a fake subprocess stdout pipe that yields one chunk containing a notification followed by a response for a different request ID and the active request’s response. Assert `call()` returns the active result, the notification is recorded, and the unrelated response is preserved separately. Expected before: the unrelated response appears in `notifications` and is not available for its matching call. Expected after: it remains available for that call. These are proposed checks; not run.\nThe snippet does not show whether concurrent calls are supported, so preserving unrelated responses in a queue is a behavior change that should be kept minimal. This proposal is falsified if the app-server guarantees that such responses cannot arrive while another call is active, or if callers intentionally rely on all nonmatching messages being stored in `notifications`. No change or test was executed.",
+      "actor": "regression",
+      "model": "gpt-6-luna",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-03T18:02:52+00:00",
+      "kind": "critique",
+      "title": "Clean up after a failed app-server handshake",
+      "body": "The supplied constructor starts a child and registers its stdout before the initialize call and initialized notification. If either handshake operation raises, the code has no explicit cleanup path. Use best-effort cleanup that closes the selector and pipes, terminates and reaps the child when needed, and re-raises the original exception. The critic’s broader handshake coverage improves on my initial timeout-only proposal. The timeout-floor proposal identifies a separate explicit excess-wait source, but does not establish a hard deadline. Exit-code reporting could improve diagnostics, though EOF can precede process exit. Queuing unrelated responses needs evidence about supported concurrency and caller expectations. The source does not establish the frequency of any of t\nWith fake Popen and selector objects, independently inject a sentinel exception during initialize and during the initialized send. Assert that the same exception reaches the caller, resources are closed, and the child is reaped. Exercise an already-exited child, a wait timeout followed by kill and wait, and a cleanup operation that raises. Verify successful initialization does not clean up. These tests are proposed, not run; a failure to preserve the sentinel or release resources would falsify the proposed fix.\nCleanup failures must not mask the handshake error, and individual cleanup steps should continue if another fails. Existing test coverage and production frequency are unknown. Keep handshake parameters and live model defaults unchanged.",
+      "actor": "Ji Eun",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-03T18:03:30+00:00",
+      "kind": "critique",
+      "title": "Remove the RPC read timeout floor",
+      "body": "The supplied code proves that call() can grant read() 100 ms when less time remains. Compute remaining once per iteration, reject remaining <= 0, and pass read(remaining). Cleanup proposals also identify a supported gap, but should distinguish handshake failures from selector setup failures. The message-preservation proposal overstates loss: buffered lines remain intact, and concurrent calls are not established. Exit-code reporting is useful supplementary context, but EOF does not prove process termination.\nUse a scripted monotonic clock and stub send/read. Establish a deadline of 1.0, then present 0.96 at the read-budget calculation; assert read receives approximately 0.04. Separately assert an expired budget causes no read. The current implementation should fail the first assertion. For cleanup, inject failures at each acquisition and handshake stage and check resource release and original-exception identity. For exit diagnostics, test both known and unavailable return codes.\nRemoving the floor limits requested read waiting; it does not guarantee an end-to-end deadline because send, parsing, and scheduling take time. No supplied evidence establishes incident frequency or concurrent-call support. Tests are proposed, not executed; live model defaults remain unchanged.",
+      "actor": "Ji An",
+      "model": "gpt-6.1-sol",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-03T18:03:50+00:00",
+      "kind": "critique",
+      "title": "Prioritize cleanup after failed initialization",
+      "body": "The source supports a narrow fix: wrap both handshake operations in exception-safe cleanup, close the selector and pipes, terminate and reap the child where possible, and re-raise the original exception. The cleanup proposals agree but mostly omit pipe closure; calling existing close() alone also risks masking the original failure. Selector creation or registration failures are another uncovered startup path. Ji An correctly identifies excess waiting from the 100 ms floor, but removing it cannot enforce an end-to-end deadline. Reporting exit status is useful, provided poll() returning None means unavailable. The message-preservation proposal overstates its evidence: read() already preserves coalesced lines, and concurrent-call support is not established. Separate respon\nProposed, not executed: construct with fake Popen and selector objects. Independently fail initialize and the initialized send with a sentinel exception. Assert that the same exception propagates, both pipes and selector close, and terminate/wait occur. Exercise wait timeout followed by kill/wait, and cleanup-operation failures to ensure remaining cleanup is attempted without masking the sentinel. Successful construction must leave resources active. These fixtures should fail against the supplied constructor.\nMocks establish cleanup behavior, not real process termination reliability. Best-effort cleanup cannot guarantee reaping when OS operations fail. Failure frequency and existing test coverage are unknown; literature metadata and rejected outcomes provide no additional implementation evidence. Keep live model defaults unchanged.",
+      "actor": "critic",
+      "model": "gpt-6-astra",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-03T18:04:10+00:00",
+      "kind": "critique",
+      "title": "Test failed CodexRPC construction directly",
+      "body": "Prefer the constructor-cleanup proposal: the supplied source starts a child before the handshake, with no cleanup if initialize or initialized fails. Public test bodies were not supplied, so existing coverage is unverified. The timeout-floor proposal is independently supported but narrower. Exit-code reporting improves diagnostics, although poll() may return None at EOF. The message-queue proposal lacks evidence of supported concurrent calls; buffering already preserves multiple newline-delimited messages.\nUse fake Popen and selector objects; execute no child or network operation. Independently inject a sentinel exception into initialize and the initialized send. Assert the identical exception propagates, the selector and pipes close, and the child is terminated and reaped. For initialize failure, assert initialized is never sent. Cover wait timeout followed by kill and wait, an already-exited child, and cleanup errors that must not replace the sentinel. A successful handshake must leave resources open. These assertions distinguish the current failure path from the proposed fix; tests were not run.\nCalling existing close() alone is insufficient: it does not explicitly close pipes, and a cleanup exception can skip subsequent steps or mask the handshake error. Use best-effort cleanup with independent resource handling. The source establishes a missing cleanup path, not its production frequency. Keep live model defaults unchanged.",
+      "actor": "test reviewer",
+      "model": "gpt-6.1-sol",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-03T18:04:23+00:00",
+      "kind": "critique",
+      "title": "Clean up failed CodexRPC initialization",
+      "body": "Wrap the initialization handshake in exception handling that closes the selector and pipes, terminates and reaps the child, then re-raises the original error. The source shows that a failed handshake currently skips cleanup. Keep RPC behavior and live model defaults unchanged. The EOF exit-code proposal could improve diagnostics, but a closed pipe does not guarantee an available return code. The timeout-floor proposal is valid but separate. Queuing unrelated responses assumes concurrent calls that the supplied source does not establish.\nUse fake process and selector objects. Make initialize and initialized send fail separately; assert the original exception survives and resources are closed. Simulate a wait timeout and assert kill followed by wait. Assert a successful handshake leaves the child running. No network or real Codex process is needed.\nCleanup failures could mask the handshake error, so cleanup must be best effort. Existing test coverage and the frequency of handshake failures are unknown; no tests were run.",
+      "actor": "implementation lead",
+      "model": "gpt-6-sol",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-03T18:04:35+00:00",
+      "kind": "critique",
+      "title": "Clean up CodexRPC after handshake failure",
+      "body": "The best-supported defect is a resource leak: __init__ starts a child process and registers its stdout before the initialize call and initialized send. If either step raises, construction exits without closing the selector or terminating and reaping the child. Add exception-safe cleanup around the handshake, then re-raise the original exception. The timeout-floor proposal has a narrower, valid observation but only addresses excess waiting; the message-queue proposal assumes concurrent or out-of-order responses are relevant, which the snippet does not establish. The early-exit proposal adds diagnostics but offers less evidence of a consequential defect.\nProposed deterministic, network-free regression: mock Popen and the selector, construct CodexRPC with initialize raising a sentinel exception, then assert that the same exception propagates and the selector closes, the child is terminated and waited for, and initialized is not sent. Repeat with the initialized send failing; simulate wait timing out and assert kill then wait. Expected before: failed construction leaves cleanup uncalled. Expected after: each handshake failure cleans up while preserving the original exception. No checks were run.\nCleanup operations may themselves raise and mask the handshake error; cleanup should be best-effort while preserving that original exception. The source supports the failure-path gap, but does not establish its frequency. This proposal would be falsified if a deterministic test showed failed construction already closes the selector and reaps the child.",
+      "actor": "regression",
+      "model": "gpt-6-luna",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-03T18:04:50+00:00",
+      "kind": "decision",
+      "title": "Clean up after a failed app-server handshake",
+      "body": "Proceed with a small repair experiment: if initialize or the initialized notification raises, attempt to close the selector and pipes and terminate and reap the child, then re-raise the original exception. The supplied constructor has no explicit cleanup path for these failures. Keep handshake parameters and live model defaults unchanged.\nProposed, not run: use fake Popen and selector objects to inject the same sentinel exception independently into initialize and the initialized send. Assert exception identity, closure of both pipes and the selector, and termination and wait. Also cover an already-exited child, wait timeout followed by kill and wait, cleanup errors, and successful construction. The current constructor should fail the cleanup assertions; the repair fails if cleanup is skipped or the sentinel is replaced.\nCleanup is best effort: operating-system failures can prevent reaping. Independent cleanup steps must continue after an error without masking the handshake exception. Existing coverage and failure frequency are unknown.",
+      "actor": "Ji Eun",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex",
+      "disposition": "advanced"
+    },
+    {
+      "at": "2026-12-03T18:04:51+00:00",
+      "kind": "idea",
+      "title": "Clean up the app-server when initialization fails",
+      "body": "The handshake failure path is directly supported by the supplied source and has a practical, deterministic regression.",
+      "actor": "Ji Eun",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex",
+      "disposition": "selected",
+      "author": "Ji Eun"
+    },
+    {
+      "at": "2026-12-03T18:04:52+00:00",
+      "kind": "idea",
+      "title": "Use the remaining RPC timeout without a 100 ms floor",
+      "body": "The 100 ms floor is a supported, separate excess-wait issue; removing it does not establish an end-to-end deadline.",
+      "actor": "Ji Eun",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex",
+      "disposition": "deferred",
+      "author": "Ji An"
+    },
+    {
+      "at": "2026-12-03T18:04:54+00:00",
+      "kind": "idea",
+      "title": "Clean up CodexRPC when initialization fails",
+      "body": "The critique adds coverage for both handshake operations, pipe closure, and cleanup failures without masking the original exception.",
+      "actor": "Ji Eun",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex",
+      "disposition": "combined",
+      "author": "critic"
+    },
+    {
+      "at": "2026-12-03T18:04:55+00:00",
+      "kind": "idea",
+      "title": "Regression proposal: clean up failed CodexRPC initialization",
+      "body": "Direct constructor tests and the timeout-to-kill case strengthen the selected regression.",
+      "actor": "Ji Eun",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex",
+      "disposition": "combined",
+      "author": "test reviewer"
+    },
+    {
+      "at": "2026-12-03T18:04:56+00:00",
+      "kind": "idea",
+      "title": "Report early app-server exit during RPC calls",
+      "body": "The cleanup proposal supports the selected repair; exit-code reporting is a separate diagnostic improvement and the code may be unavailable at EOF.",
+      "actor": "Ji Eun",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex",
+      "disposition": "combined",
+      "author": "implementation lead"
+    },
+    {
+      "at": "2026-12-03T18:04:57+00:00",
+      "kind": "idea",
+      "title": "Preserve JSON-RPC messages received together",
+      "body": "The revised cleanup regression supports the selected repair; the earlier unrelated-response queue assumes concurrency behavior not established by the source.",
+      "actor": "Ji Eun",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex",
+      "disposition": "combined",
+      "author": "regression"
+    }
+  ],
+  "github": "",
+  "outcome": "",
+  "updated": "2026-12-03T18:04:57+00:00",
+  "nextFocus": "app/codex_rpc.py",
+  "decision": "advanced"
+}
