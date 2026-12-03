@@ -2,10 +2,10 @@
   "id": "20261203T180004544770Z",
   "topic": "Reliable Codex app-server diagnostics",
   "started": "2026-12-03T18:00:04+00:00",
-  "state": "running",
+  "state": "complete",
   "base": "fffb922046e4d68a5f3b8e4d73ddb2a4fa7e553c",
   "target": "app/codex_rpc.py",
-  "verified": false,
+  "verified": true,
   "events": [
     {
       "at": "2026-12-03T18:00:04+00:00",
@@ -259,11 +259,75 @@
       "provider": "openai-codex",
       "disposition": "combined",
       "author": "regression"
+    },
+    {
+      "at": "2026-12-03T18:05:04+00:00",
+      "kind": "github",
+      "title": "Debate recorded on Planet",
+      "body": "",
+      "actor": "Lab",
+      "model": "",
+      "url": "https://github.com/Deceptrax123/Planet/tree/improvement/20261203T180004544770Z",
+      "provider": ""
+    },
+    {
+      "at": "2026-12-03T18:05:59+00:00",
+      "kind": "check",
+      "title": "Baseline regression control",
+      "body": "The new test failed on the control.\nRan 74 tests in 3.277s",
+      "actor": "Lab",
+      "model": "",
+      "url": "",
+      "provider": ""
+    },
+    {
+      "at": "2026-12-03T18:06:25+00:00",
+      "kind": "candidate",
+      "title": "Clean up after a failed Codex app-server handshake",
+      "body": "Isolated candidate c_84008416119d45005abac0c7",
+      "actor": "implementation lead",
+      "model": "gpt-6-sol",
+      "url": "https://github.com/Deceptrax123/Planet/commit/b7bc29c342b747fcc191e7b237f31cafe5f318a8",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-03T18:06:26+00:00",
+      "kind": "check",
+      "title": "Candidate regression suite passed",
+      "body": "Ran 74 tests in 5.316s\n# tests 32\n# pass 32\n# fail 0\nMAINTENANCE_CHECKS_PASSED",
+      "actor": "Lab",
+      "model": "",
+      "url": "",
+      "provider": ""
+    },
+    {
+      "at": "2026-12-03T18:06:41+00:00",
+      "kind": "review",
+      "title": "Approved",
+      "body": "The change improves handshake failure handling: it closes owned resources, attempts child termination and reaping, and preserves the original exception. The deterministic, network-free regression meaningfully distinguishes the original implementation and covers both handshake stages, an exited child, timeout escalation, cleanup errors, and success. Limits: mocked tests verify cleanup calls rather than actual process exit; selector creation/registration failures remain outside the cleanup guard. Catching BaseException throughout close() also suppresses interrupts during explicit cleanup and deserves narrower handling in a follow-up.",
+      "actor": "Ji An",
+      "model": "gpt-6.1-sol",
+      "url": "",
+      "provider": "openai-codex",
+      "verdict": "approve"
+    },
+    {
+      "at": "2026-12-03T18:06:58+00:00",
+      "kind": "review",
+      "title": "Approved",
+      "body": "The candidate fixes resource leaks when either handshake step fails while preserving the original exception. The deterministic, network-free regression meaningfully covers both failures, successful initialization, an already-exited child, timeout escalation, and cleanup errors. Limits: mocked tests do not establish actual process reaping; cleanup failures are suppressed, and selector creation/registration failures remain outside the cleanup guard. Existing model defaults are unchanged.",
+      "actor": "Sol reviewer",
+      "model": "gpt-6.1-sol",
+      "url": "",
+      "provider": "openai-codex",
+      "verdict": "approve"
     }
   ],
-  "github": "",
-  "outcome": "",
-  "updated": "2026-12-03T18:04:57+00:00",
+  "github": "https://github.com/Deceptrax123/Planet/tree/improvement/20261203T180004544770Z",
+  "outcome": "The original failed the new regression, the candidate passed, and both reviewers approved.",
+  "updated": "2026-12-03T18:06:58+00:00",
   "nextFocus": "app/codex_rpc.py",
-  "decision": "advanced"
+  "decision": "advanced",
+  "publishedCommit": "c831a698ce9e21b933e6c05249271e36adf860d1",
+  "candidateCommit": "b7bc29c342b747fcc191e7b237f31cafe5f318a8"
 }
