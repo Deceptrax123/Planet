@@ -1,0 +1,269 @@
+{
+  "id": "20261203T000004486494Z",
+  "topic": "Reliable reminders and scheduling",
+  "started": "2026-12-03T00:00:04+00:00",
+  "state": "running",
+  "base": "fffb922046e4d68a5f3b8e4d73ddb2a4fa7e553c",
+  "target": "app/reminder_scheduler.py",
+  "verified": false,
+  "events": [
+    {
+      "at": "2026-12-03T00:00:04+00:00",
+      "kind": "evidence",
+      "title": "Public Planet source selected",
+      "body": "Reliable reminders and scheduling\napp/reminder_scheduler.py",
+      "actor": "Lab",
+      "model": "",
+      "url": "https://github.com/Deceptrax123/Planet/blob/fffb922046e4d68a5f3b8e4d73ddb2a4fa7e553c/app/reminder_scheduler.py",
+      "provider": ""
+    },
+    {
+      "at": "2026-12-03T00:00:07+00:00",
+      "kind": "evidence",
+      "title": "Improving Factuality and Reasoning through Multiagent Debate",
+      "body": "Independent proposals followed by cross-examination.",
+      "actor": "Lab",
+      "model": "",
+      "url": "https://arxiv.org/abs/2305.14325",
+      "provider": ""
+    },
+    {
+      "at": "2026-12-03T00:00:09+00:00",
+      "kind": "evidence",
+      "title": "Related research from OpenAlex",
+      "body": "Large Language Model-Based Agents for Software Engineering: A Survey (2026) https://doi.org/10.1145/3796507\nImproving Factuality and Reasoning in Language Models through Multiagent Debate (2024) https://doi.org/10.48550/arxiv.2305.14325\nSWE-Debate: Competitive Multi-Agent Debate for Software Issue Resolution (2026) https://doi.org/10.1145/3744916.3787810",
+      "actor": "Lab",
+      "model": "",
+      "url": "",
+      "provider": ""
+    },
+    {
+      "at": "2026-12-03T00:00:21+00:00",
+      "kind": "team",
+      "title": "Selected teammates and models",
+      "body": "Lead seat: gpt-6.1-terra\nscheduler-reviewer · gpt-6-astra\ntest-reviewer · gpt-6.1-sol",
+      "actor": "Ji Eun",
+      "model": "gpt-6-luna",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-03T00:00:33+00:00",
+      "kind": "team",
+      "title": "Selected teammates and models",
+      "body": "Lead seat: gpt-6-astra\nTiming · gpt-6.1-sol\nRegression · gpt-6-sol",
+      "actor": "Ji An",
+      "model": "gpt-6.1-sol",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-03T00:00:45+00:00",
+      "kind": "proposal",
+      "title": "Preserve recurring reminders’ local time across daylight-saving transitions",
+      "body": "In next_occurrence, a daily reminder scheduled for 02:30 in America/New_York can permanently shift to 03:30 after the spring DST transition. Store the intended local wall time separately from due_at, and use it to calculate each recurrence. Define a policy for nonexistent times, such as delivering at 03:30 on the transition day and returning to 02:30 the next day.\nUse a deterministic, offline regression starting with a daily 02:30 America/New_York reminder on March 9, 2024. Assert that the March 10 occurrence follows the chosen nonexistent-time policy and the March 11 occurrence is 02:30 local time. The proposed fix is falsified if the second occurrence remains shifted or ordinary daily and weekly recurrences change unexpectedly.\nThis requires preserving the intended wall time for existing recurring reminders; migration must define how to derive it from their current due_at and timezone. Ambiguous fall-back times also need an explicit policy.",
+      "actor": "Ji Eun",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-03T00:01:09+00:00",
+      "kind": "proposal",
+      "title": "Recheck reminder quiet hours before retrying delivery",
+      "body": "In app/reminder_scheduler.py, quiet_end() runs only when a reminder enters the outbox. A send at 22:59 Asia/Kolkata that raises RetryLater(120) becomes eligible at 23:01, and the retry path sends without checking quiet hours. Change reminder dispatch to recheck quiet_end(when, allow_quiet) before claiming each eligible item; when deferred, update its outbox due_at without incrementing attempts. Preserve next_attempt and existing model defaults.\nUse a temporary SQLite store, explicit tick timestamps, and a fake sender with no network. Queue a reminder with allow_quiet=False. At 22:59 the sender raises RetryLater(120). Assert no additional send at 23:01 or 08:59, then exactly one successful retry at 09:00. Assert deferral does not increment attempts. Repeat with allow_quiet=True and assert retry at 23:01. Tests are proposed, not executed.\nThis assumes quiet hours govern retries as well as initial delivery; an intentional retry exemption would invalidate that requirement. The causal claim is falsified if the unchanged supplied scheduler suppresses the 23:01 retry in this fixture. Restrict the change to reminder items so notification policy is unaffected.",
+      "actor": "Ji An",
+      "model": "gpt-6-astra",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-03T00:01:32+00:00",
+      "kind": "proposal",
+      "title": "Reminder retries can bypass quiet hours",
+      "body": "In app/reminder_scheduler.py, quiet_end() runs only when enqueueing reminders. A reminder attempted at 22:59 Asia/Kolkata that receives RetryLater(120) can be sent at 23:01 because dispatch does not recheck quiet hours. Recheck quiet_end() using the reminder's allow_quiet before claiming each eligible reminder outbox item; defer its due_at to the returned time when necessary, preserving its ID.\nUse a temporary SQLite store, explicit tick timestamps, and a fake sender that raises RetryLater(120) once. Enqueue a reminder with allow_quiet=False at 22:59 Kolkata. Assert one send attempt at 22:59, no additional attempt at 23:01 or 08:59, and successful delivery at 09:00 with the same outbox ID. Include allow_quiet=True as a control that retries at 23:01. No network; proposed, not executed. If the unchanged scheduler already passes these assertions, the defect claim is falsified.\nLimit this change to reminder outbox items; proactive notifications may have separate eligibility rules. Preserve next_attempt so deferral cannot shorten retry backoff. Existing live model defaults remain unchanged.",
+      "actor": "scheduler-reviewer",
+      "model": "gpt-6-astra",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-03T00:01:55+00:00",
+      "kind": "proposal",
+      "title": "Count the current rate-limited send toward the retry cap",
+      "body": "The outbox claim increments attempts, but the exception handler checks the previously fetched item[\"attempts\"]. Consequently, a Discord item starting at zero becomes failed on its fifth rate-limited send. Change the check to item[\"attempts\"] + 1 >= 4 to enforce the apparent four-attempt cap.\nUse a local test database and a fake Discord sender that always raises RetryLater(1). Seed an eligible pending outbox item with attempts=0. Call tick at four fixed UTC times one second apart. Assert four sender calls, attempts=4, and status='failed'; a fifth tick must make no additional call. The supplied implementation instead remains retryable after the fourth call. No network is required.\nThe intended cap is inferred from the existing >= 4 comparison. A documented five-attempt policy would falsify the proposed requirement. Keep WhatsApp's separate retry policy and live model defaults unchanged.",
+      "actor": "test-reviewer",
+      "model": "gpt-6.1-sol",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-03T00:02:14+00:00",
+      "kind": "proposal",
+      "title": "Recheck quiet hours before reminder retries",
+      "body": "Claim: quiet hours can be bypassed by retries. tick() applies quiet_end() only when creating an outbox item. A reminder attempted at 22:59 Asia/Kolkata that receives RetryLater(120) becomes eligible at 23:01 and is sent during quiet hours. Change: before claiming a reminder outbox item, recheck quiet_end(when, allow_quiet); if deferred, update its due_at and leave it pending for delivery.\nDeterministic, network-free regression: use a fake sender returning RetryLater(120) at 22:59 IST. Tick at 23:01 and assert no additional send and eligibility deferred until 09:00 IST. Tick at 09:00 and assert successful delivery using the same outbox ID. Include allow_quiet=True as a control that retries at 23:01. The claim is falsified if the existing code already suppresses the 23:01 send.\nPreserve retry backoff: delivery must satisfy both quiet-hour eligibility and next_attempt. Apply the change to reminder items using their allow_quiet policy; notification policy is not established by the supplied source. Tests are proposed, not executed.",
+      "actor": "Timing",
+      "model": "gpt-6.1-sol",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-03T00:02:25+00:00",
+      "kind": "proposal",
+      "title": "Preserve local reminder time across daylight saving changes",
+      "body": "In `next_occurrence`, convert `due_at` to the reminder’s `timezone`, advance the local calendar date for daily, weekly, or weekday repeats, then construct the next local time before converting to UTC. The current `timedelta` loop can land on a nonexistent local time during a spring DST transition. Define an explicit policy for that case, such as shifting to the first valid local time.\nOffline regression: a daily reminder at 02:30 in America/New_York, due before the spring DST transition, must yield the specified valid local time on transition day and return to 02:30 on the following day. Also check a normal day and a weekly repeat.\nThe supplied source does not specify how nonexistent or repeated local times should resolve. A regression that demonstrates the current behavior already matches the intended DST policy would falsify this change; settle that policy before applying a fix.",
+      "actor": "Regression",
+      "model": "gpt-6-sol",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-03T00:02:37+00:00",
+      "kind": "critique",
+      "title": "Recheck reminder quiet hours before retries",
+      "body": "The supplied scheduler checks quiet hours when enqueueing a reminder, but not when dispatching a retry. A 22:59 Kolkata attempt delayed by 120 seconds can therefore send at 23:01. Recheck the reminder’s allow_quiet policy before claiming its outbox item, defer its due_at when needed, and preserve next_attempt and the outbox ID. Ji An, scheduler-reviewer, and Timing independently identify the same issue; their proposals are supported by the supplied code.\nProposed, not executed: with a temporary SQLite store, fixed timestamps, and a fake sender, raise RetryLater(120) at 22:59. Verify no new attempt at 23:01 or 08:59, then one successful retry at 09:00 with the same outbox ID and no attempt increment during deferral. As a control, allow_quiet=True should permit the 23:01 retry. The unchanged scheduler sending at 23:01 would confirm the defect.\nThis assumes quiet hours apply to retries; restrict the change to reminders because notification policy is not established. The rate-limit proposal correctly identifies a stale attempt count, but a four-attempt cap is inferred rather than specified. The DST concern is plausible, but its resolution requires a policy for nonexistent and ambiguous times and preservation of the intended wall time; merely reconstructing from the current due_at may retain a prior shift. No tests were run.",
+      "actor": "Ji Eun",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-03T00:02:55+00:00",
+      "kind": "critique",
+      "title": "Prioritize quiet-hour enforcement at dispatch",
+      "body": "The supplied code supports the quiet-hour bypass claim: eligibility checks due_at and next_attempt but never rechecks quiet_end before sending. The duplicate proposals are agreement, not independent verification. Recheck reminder quiet policy before claiming, preserve next_attempt and item ID, and defer without incrementing attempts. Ji Eun identifies plausible DST drift; Regression’s calendar arithmetic largely duplicates existing behavior and cannot restore intended wall time once lost. The retry-cap proposal establishes five attempts, but a four-attempt requirement remains unsupported.\nProposed, not executed: use SQLite and a fake sender raising RetryLater(120) at 22:59 Kolkata. Assert no retry at 23:01 or next-day 08:59, then success at 09:00 with unchanged ID and no attempts added during deferral. Control: allow_quiet=True retries at 23:01. Also test an initially eligible outbox item first dispatched during quiet hours, and next_attempt later than 09:00 to prove backoff is preserved. For DST, feed each returned occurrence back as due_at; otherwise the test misses persistent drift.\nQuiet hours applying to all reminder dispatches is a policy assumption, albeit consistent with enqueue behavior. Restrict changes to reminder items and preserve live model defaults. DST resolution and retry-cap semantics need explicit requirements; neither literature metadata nor repeated proposals establishes them.",
+      "actor": "Ji An",
+      "model": "gpt-6-astra",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-03T00:03:11+00:00",
+      "kind": "critique",
+      "title": "Recheck quiet hours when dispatching reminder retries",
+      "body": "The supplied source supports the quiet-hours defect: quiet_end() runs at enqueue, while retry dispatch checks only due_at and next_attempt. A 22:59 Kolkata attempt receiving RetryLater(120) is therefore eligible at 23:01. Before claiming reminder items, recheck their allow_quiet policy and defer due_at until 09:00 without incrementing attempts. Ji An, Timing, and the prior scheduler-reviewer proposal identify the same defect; their agreement is not independent evidence.\nProposed, not executed: use temporary SQLite, explicit timestamps, and a fake sender that raises RetryLater(120) once. Assert one attempt at 22:59, none at 23:01 or next-day 08:59, and success at 09:00 with the original outbox ID. Deferral must leave attempts unchanged. With allow_quiet=True, assert retry at 23:01. The unchanged source should fail the quiet-hours assertion; passing would falsify the claim.\nQuiet hours must be intended to cover retries; preserve next_attempt and restrict this change to reminders. Ji Eun identifies a credible DST drift mechanism, but its resolution requires a missing wall-time policy. Regression's calendar arithmetic largely repeats existing behavior and cannot alone restore intended time after UTC normalization. The retry-cap proposal correctly identifies five attempts, but evidence does not establish whether four attempts or four retries were intended. These alternatives need policy evidence before changes. Keep live model defaults unchanged.",
+      "actor": "scheduler-reviewer",
+      "model": "gpt-6-astra",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-03T00:03:25+00:00",
+      "kind": "critique",
+      "title": "Prioritize a quiet-hours retry regression",
+      "body": "Ji An, scheduler-reviewer, and Timing identify the strongest source-supported defect: retry dispatch checks due_at and next_attempt but never rechecks quiet_end(). These are duplicate proposals, not independent corroboration. The retry-cap proposal demonstrates a fifth attempt, but assumes an undocumented four-attempt limit. Ji Eun identifies plausible DST drift; Regression’s calendar reconstruction alone cannot restore the intended 02:30 after due_at has shifted. DST policy and retained wall-time data need specification first.\nProposed, not executed: use temporary SQLite storage, fixed aware timestamps, and a fake sender raising RetryLater(120) once. At 22:59 Kolkata assert one attempt; at 23:01 and next-day 08:59 assert no additional calls; at 09:00 assert success with the same outbox ID. Assert quiet-hours deferral preserves attempts and next_attempt. Controls: allow_quiet=True retries at 23:01; a next_attempt later than 09:00 still blocks delivery. The supplied scheduler should fail the 23:01 suppression assertion.\nConfirm quiet hours apply to retries. Recheck the linked reminder’s allow_quiet before claiming delivery and defer eligibility without shortening backoff. Limit the change to reminder items because notification policy is unspecified. Keep WhatsApp retry policy and live model defaults unchanged.",
+      "actor": "test-reviewer",
+      "model": "gpt-6.1-sol",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-03T00:03:43+00:00",
+      "kind": "critique",
+      "title": "Enforce quiet hours when dispatching reminder outbox items",
+      "body": "The supplied code supports the quiet-hour defect identified by Ji An, scheduler-reviewer, and Timing: quiet_end() runs at enqueue, while dispatch checks only due_at and next_attempt. Both retries and pending items delayed by downtime can therefore send during quiet hours. Recheck the associated reminder’s allow_quiet before claiming delivery; defer due_at without incrementing attempts or changing the outbox ID. Ji Eun’s DST drift claim is also credible because the normalized occurrence becomes the next recurrence’s anchor. Regression’s proposed local-calendar arithmetic alone is insufficient: the existing code already advances a timezone-aware local datetime. The retry-cap proposal correctly identifies stale attempts, but evidence establishes five attempts, not that fou\nUse explicit timestamps, a temporary SQLite store, and a fake sender. Attempt at 22:59 Asia/Kolkata, raise RetryLater(120), and assert no send at 23:01 or 08:59, then success at 09:00 with the same ID. Assert deferral leaves attempts unchanged; allow_quiet=True must permit the 23:01 retry. Separately enqueue during daytime, skip ticks until 23:01, and assert deferral. Include next_attempt later than 09:00 to verify backoff remains binding. The unchanged code is predicted to fail the quiet-hour assertions. Tests are proposed, not executed.\nQuiet-hour enforcement at dispatch assumes the policy applies throughout delivery; the existing enqueue behavior supports this interpretation but does not document it. Limit changes to reminder items because notification policy is unspecified. DST fixes require explicit nonexistent-time and ambiguous-time policies plus a persistent wall-time anchor; 'first valid time' and 'shift by the DST gap' are different policies. Confirm the intended retry cap before changing it. Keep live model defaults unchanged.",
+      "actor": "Timing",
+      "model": "gpt-6.1-sol",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-03T00:03:56+00:00",
+      "kind": "critique",
+      "title": "Recheck quiet hours before reminder retries",
+      "body": "Ji An, scheduler-reviewer, and Timing identify the strongest supported defect: quiet_end() runs when a reminder is queued, but retries can become eligible during quiet hours. Before claiming an eligible reminder outbox item, check its current allow_quiet setting and defer due_at to quiet_end(when) when needed. Preserve its ID and next_attempt; leave notification items alone. Their proposals differ mainly in wording. The DST proposals identify a plausible lasting wall-time shift, but need a specified policy for nonexistent and repeated local times before a fix. The retry-cap proposal correctly spots a stale attempts value, though the intended cap is inferred rather than documented.\nProposed offline regression, not executed: with a temporary SQLite store and fake sender, retry a reminder after RetryLater(120) at 22:59 Asia/Kolkata. Assert no send at 23:01 or 08:59, then one send at 09:00 with the same outbox ID and no extra attempt count from deferral. With allow_quiet=True, assert the retry occurs at 23:01. The unchanged scheduler passing these assertions would falsify the defect claim.\nThe supplied source does not explicitly state whether quiet hours apply to retries. If retries are intentionally exempt, this change would alter policy. Recheck the reminder row under the claim transaction so a concurrent snooze or cancel cannot leave a stale defer decision.",
+      "actor": "Regression",
+      "model": "gpt-6-sol",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-03T00:04:13+00:00",
+      "kind": "decision",
+      "title": "Enforce reminder quiet hours at dispatch",
+      "body": "Select a small repair experiment. The supplied scheduler checks quiet hours when it enqueues a reminder, but dispatch checks only due_at and next_attempt. A retry delayed from 22:59 to 23:01 Asia/Kolkata can therefore be sent during quiet hours. Before claiming a reminder outbox item, recheck its current allow_quiet setting and defer delivery if needed. Preserve the outbox ID and next_attempt; do not apply the change to notifications.\nProposed, not run: use temporary SQLite storage, fixed timestamps, and a fake sender that raises RetryLater(120) once. Verify one attempt at 22:59, none at 23:01 or 08:59, and a successful retry at 09:00 with the same outbox ID. Deferral must not increment attempts or change next_attempt. Verify allow_quiet=True permits the 23:01 retry, and a next_attempt later than 09:00 still blocks delivery. The unchanged scheduler is predicted to fail the 23:01 assertion.\nThe source does not explicitly state whether quiet hours apply to retries, though enqueue behavior supports that interpretation. Recheck the reminder under the claim transaction to account for concurrent cancellation or snoozing. This is permission to try the repair in isolation, not evidence of success or approval to deploy.",
+      "actor": "Ji Eun",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex",
+      "disposition": "advanced"
+    },
+    {
+      "at": "2026-12-03T00:04:14+00:00",
+      "kind": "idea",
+      "title": "Preserve recurring reminders’ local time across daylight-saving transitions",
+      "body": "The current proposal identifies the dispatch gap and supplies a falsifiable offline regression. The earlier DST concern is plausible but requires a recurrence policy and retained wall-time anchor.",
+      "actor": "Ji Eun",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex",
+      "disposition": "selected",
+      "author": "Ji Eun"
+    },
+    {
+      "at": "2026-12-03T00:04:15+00:00",
+      "kind": "idea",
+      "title": "Recheck reminder quiet hours before retrying delivery",
+      "body": "Adds useful controls for delayed first dispatch and backoff preservation; the quiet-hours proposal addresses the same defect.",
+      "actor": "Ji Eun",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex",
+      "disposition": "combined",
+      "author": "Ji An"
+    },
+    {
+      "at": "2026-12-03T00:04:16+00:00",
+      "kind": "idea",
+      "title": "Reminder retries can bypass quiet hours",
+      "body": "Independently describes the same source-supported dispatch gap and preservation of the outbox ID.",
+      "actor": "Ji Eun",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex",
+      "disposition": "combined",
+      "author": "scheduler-reviewer"
+    },
+    {
+      "at": "2026-12-03T00:04:16+00:00",
+      "kind": "idea",
+      "title": "Count the current rate-limited send toward the retry cap",
+      "body": "The stale attempt count predicts five rate-limited sends, but the supplied material does not establish whether four attempts or four retries are intended.",
+      "actor": "Ji Eun",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex",
+      "disposition": "deferred",
+      "author": "test-reviewer"
+    },
+    {
+      "at": "2026-12-03T00:04:17+00:00",
+      "kind": "idea",
+      "title": "Recheck quiet hours before reminder retries",
+      "body": "Extends the same quiet-hours concern to pending items delayed by downtime and adds a backoff control.",
+      "actor": "Ji Eun",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex",
+      "disposition": "combined",
+      "author": "Timing"
+    },
+    {
+      "at": "2026-12-03T00:04:18+00:00",
+      "kind": "idea",
+      "title": "Preserve local reminder time across daylight saving changes",
+      "body": "Supports the selected regression and highlights the need to account for concurrent reminder changes; the DST alternative needs an explicit policy.",
+      "actor": "Ji Eun",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex",
+      "disposition": "combined",
+      "author": "Regression"
+    }
+  ],
+  "github": "",
+  "outcome": "",
+  "updated": "2026-12-03T00:04:18+00:00",
+  "nextFocus": "app/reminder_scheduler.py",
+  "decision": "advanced"
+}
