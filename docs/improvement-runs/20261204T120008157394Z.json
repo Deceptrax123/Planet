@@ -2,10 +2,10 @@
   "id": "20261204T120008157394Z",
   "topic": "Evaluation harnesses and measurable routing changes",
   "started": "2026-12-04T12:00:08+00:00",
-  "state": "running",
+  "state": "complete",
   "base": "fffb922046e4d68a5f3b8e4d73ddb2a4fa7e553c",
   "target": "app/assistant_mcp.py",
-  "verified": false,
+  "verified": true,
   "events": [
     {
       "at": "2026-12-04T12:00:08+00:00",
@@ -259,11 +259,75 @@
       "provider": "openai-codex",
       "disposition": "combined",
       "author": "regression"
+    },
+    {
+      "at": "2026-12-04T12:04:36+00:00",
+      "kind": "github",
+      "title": "Debate recorded on Planet",
+      "body": "",
+      "actor": "Lab",
+      "model": "",
+      "url": "https://github.com/Deceptrax123/Planet/tree/improvement/20261204T120008157394Z",
+      "provider": ""
+    },
+    {
+      "at": "2026-12-04T12:05:34+00:00",
+      "kind": "check",
+      "title": "Mutation control",
+      "body": "The new test failed on the control.\nRan 73 tests in 4.902s",
+      "actor": "Lab",
+      "model": "",
+      "url": "",
+      "provider": ""
+    },
+    {
+      "at": "2026-12-04T12:05:52+00:00",
+      "kind": "candidate",
+      "title": "Offline regression for MCP timeout routing",
+      "body": "Isolated candidate c_907bf9e8bd345b899d812e01",
+      "actor": "regression",
+      "model": "gpt-6.1-sol",
+      "url": "https://github.com/Deceptrax123/Planet/commit/0e88e244aa749a46a90b6e1eeb54cb7558583b6c",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-04T12:05:53+00:00",
+      "kind": "check",
+      "title": "Candidate regression suite passed",
+      "body": "Ran 73 tests in 3.389s\n# tests 32\n# pass 32\n# fail 0\nMAINTENANCE_CHECKS_PASSED",
+      "actor": "Lab",
+      "model": "",
+      "url": "",
+      "provider": ""
+    },
+    {
+      "at": "2026-12-04T12:06:05+00:00",
+      "kind": "review",
+      "title": "Approved",
+      "body": "The regression guards existing routing: all six research tools must receive timeout=130, while all ten other tools retain the broker default. The mutation necessarily fails the research assertions; applying timeout=130 universally would fail the other assertions. Mocked broker imports and pause checks keep execution offline and deterministic. Validation tests also ensure rejected calls never reach the broker. Scope is facade forwarding, not actual timeout enforcement. Update the stale “No tests have been executed” docstring to reflect the reported runs; duplicate coverage remains unverified.",
+      "actor": "Ji An",
+      "model": "gpt-6.1-sol",
+      "url": "",
+      "provider": "openai-codex",
+      "verdict": "approve"
+    },
+    {
+      "at": "2026-12-04T12:06:18+00:00",
+      "kind": "review",
+      "title": "Approved",
+      "body": "The regression guards existing routing: all six research tools must forward timeout=130, while other tools must omit it. The mutation meaningfully violates that contract and fails the research assertions; universal timeout use would also fail. Mocked broker and pause checks keep tests deterministic and offline. This verifies timeout forwarding, not real SSH timing. Update the stale docstring stating no tests were executed; duplicate coverage remains unassessed.",
+      "actor": "Sol reviewer",
+      "model": "gpt-6.1-sol",
+      "url": "",
+      "provider": "openai-codex",
+      "verdict": "approve"
     }
   ],
-  "github": "",
-  "outcome": "",
-  "updated": "2026-12-04T12:04:31+00:00",
+  "github": "https://github.com/Deceptrax123/Planet/tree/improvement/20261204T120008157394Z",
+  "outcome": "The harness detected the intentional mutation, passed on the original, and both reviewers approved.",
+  "updated": "2026-12-04T12:06:18+00:00",
   "nextFocus": "tests/test_assistant.py",
-  "decision": "advanced"
+  "decision": "advanced",
+  "publishedCommit": "011c62e312186f809012042c9417404fab117753",
+  "candidateCommit": "0e88e244aa749a46a90b6e1eeb54cb7558583b6c"
 }
