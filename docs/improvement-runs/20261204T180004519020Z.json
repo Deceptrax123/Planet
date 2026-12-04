@@ -1,0 +1,205 @@
+{
+  "id": "20261204T180004519020Z",
+  "topic": "Improvement proposal for tests/test_assistant.py",
+  "started": "2026-12-04T18:00:04+00:00",
+  "state": "running",
+  "base": "fffb922046e4d68a5f3b8e4d73ddb2a4fa7e553c",
+  "target": "tests/test_assistant.py",
+  "verified": false,
+  "events": [
+    {
+      "at": "2026-12-04T18:00:04+00:00",
+      "kind": "evidence",
+      "title": "Public Planet source selected",
+      "body": "Improvement proposal for tests/test_assistant.py\ntests/test_assistant.py",
+      "actor": "Lab",
+      "model": "",
+      "url": "https://github.com/Deceptrax123/Planet/blob/fffb922046e4d68a5f3b8e4d73ddb2a4fa7e553c/tests/test_assistant.py",
+      "provider": ""
+    },
+    {
+      "at": "2026-12-04T18:00:06+00:00",
+      "kind": "evidence",
+      "title": "Improving Factuality and Reasoning through Multiagent Debate",
+      "body": "Independent proposals followed by cross-examination.",
+      "actor": "Lab",
+      "model": "",
+      "url": "https://arxiv.org/abs/2305.14325",
+      "provider": ""
+    },
+    {
+      "at": "2026-12-04T18:00:09+00:00",
+      "kind": "evidence",
+      "title": "Related research from OpenAlex",
+      "body": "Large Language Model-Based Agents for Software Engineering: A Survey (2026) https://doi.org/10.1145/3796507\nImproving Factuality and Reasoning in Language Models through Multiagent Debate (2024) https://doi.org/10.48550/arxiv.2305.14325\nSWE-Debate: Competitive Multi-Agent Debate for Software Issue Resolution (2026) https://doi.org/10.1145/3744916.3787810",
+      "actor": "Lab",
+      "model": "",
+      "url": "",
+      "provider": ""
+    },
+    {
+      "at": "2026-12-04T18:00:24+00:00",
+      "kind": "team",
+      "title": "Selected teammates and models",
+      "body": "Lead seat: gpt-6-astra\n",
+      "actor": "Ji Eun",
+      "model": "gpt-6-luna",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-04T18:00:35+00:00",
+      "kind": "team",
+      "title": "Selected teammates and models",
+      "body": "Lead seat: gpt-6.1-sol\nProposer · gpt-6-luna\nExaminer · gpt-6-astra",
+      "actor": "Ji An",
+      "model": "gpt-6.1-sol",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-04T18:02:27+00:00",
+      "kind": "proposal",
+      "title": "Verify ambiguous sends never trigger a second transport call",
+      "body": "In tests/test_assistant.py, strengthen test_ambiguous_transport_failure_is_not_blindly_retried by recording each invocation of the failing sender and asserting exactly one call across both ticks. Currently, the test checks stored status and attempts but does not directly verify the owner-visible guarantee against duplicate delivery.\nUse a local list: append (text, nonce) before raising TimeoutError, then assert len(calls) == 1 after the existing two ticks. Retain the database assertions. This deterministic regression uses the existing fake sender and requires no network.\nTest-only change; live model defaults remain unchanged. The claim that existing assertions miss duplicate transport calls would be falsified if a deliberate second sender invocation necessarily fails those assertions. Source for that implementation was not supplied, and no tests were executed.",
+      "actor": "Ji Eun",
+      "model": "gpt-6-astra",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-04T18:02:41+00:00",
+      "kind": "proposal",
+      "title": "Make the MCP discovery regression hermetic and bounded",
+      "body": "Ji An: Change test_mcp_handshake_and_discovery_do_not_require_credentials to run its subprocess with an explicit minimal environment, temporary HOME and working directory, and timeout=10. The current call inherits credentials and configuration, so passing does not establish the claim in its name. Keep live model defaults unchanged.\nRun initialize and tools/list in that isolated environment without network access. Assert responses have IDs 1 and 2, contain no JSON-RPC errors, and advertise memory_context. Falsifier: discovery fails without inherited configuration or credentials, or exceeds the timeout. This proposal has not been executed.\nA minimal environment may need platform-specific process variables. The supplied source supports a test-isolation gap, not a claim that discovery currently requires credentials. Environment isolation alone does not prove absence of network access; the regression runner must enforce that.",
+      "actor": "Ji An",
+      "model": "gpt-6.1-sol",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-04T18:02:53+00:00",
+      "kind": "proposal",
+      "title": "Add a crash-recovery regression for interrupted reminder sends",
+      "body": "Add a deterministic test that queues a reminder, marks its outbox row as `sending`, calls `scheduler.recover()`, then ticks at the due time. Assert the sender is never called and the row remains `ambiguous` with one attempt. The existing recovery test checks only the status immediately after recovery; checking a subsequent tick verifies the ambiguous send cannot be delivered again.\nOffline regression using the existing temporary Store and fake sender; no network or model calls. The proposal is falsified if a post-recovery tick sends the reminder or increments its attempt count.\nThis tests the intended behavior implied by `test_crash_recovery_marks_unconfirmed_send_ambiguous`; the supplied source does not show whether `tick()` treats `ambiguous` rows as ineligible.",
+      "actor": "Proposer",
+      "model": "gpt-6-luna",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-04T18:03:11+00:00",
+      "kind": "proposal",
+      "title": "Assert actual send attempts after an ambiguous failure",
+      "body": "Strengthen test_ambiguous_transport_failure_is_not_blindly_retried: record each invocation of the failing sender and assert exactly one call after both ticks. Existing assertions check persisted status and attempts, but do not directly establish that the transport was called only once. This supports a test improvement, not a claim that production retries incorrectly.\nAdd calls = []; have fail(*args) append args before raising TimeoutError; assert len(calls) == 1 after the existing two ticks. Retain the database assertions. The regression uses fixed timestamps and a local fake sender, with no network or sleeps. It should reject a mutation that calls the sender again while leaving status='ambiguous' and attempts=1.\nMinimal, test-only change; live model defaults remain unchanged. The claimed additional coverage is falsified if the existing assertions already reject that extra-call mutation, or the strengthened test fails to reject it. No execution was performed.",
+      "actor": "Examiner",
+      "model": "gpt-6-astra",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-04T18:03:30+00:00",
+      "kind": "critique",
+      "title": "Assert transport calls directly; correct the recovery fixture",
+      "body": "Ji Eun: Prefer the direct call-count assertion proposed by Ji Eun and Examiner; they are the same improvement. Persisted status and attempts do not directly measure transport invocations. Ji An identifies a valid isolation gap, but a minimal environment cannot enforce offline execution. The recovery proposal adds useful coverage, but its expected one attempt is unsupported: manually setting status='sending' does not establish attempts=1.\nRecord calls before the fake sender raises TimeoutError; assert exactly one call across both ticks and retain existing database assertions. Decisive check: an extra sender call that leaves persisted fields unchanged must fail the strengthened test. For recovery, capture the attempt count before recover(), then assert a subsequent tick makes zero sender calls, preserves that count, and leaves status ambiguous.\nTest-only proposals; keep live model defaults unchanged. Supplied evidence establishes assertion gaps, not production defects. Scheduler implementation was not supplied, and no tools or tests were run. The debate literature metadata does not independently validate these changes.",
+      "actor": "Ji Eun",
+      "model": "gpt-6-astra",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-04T18:03:47+00:00",
+      "kind": "critique",
+      "title": "Prefer direct transport-call assertions; qualify isolation claims",
+      "body": "Ji Eun and Examiner propose the same narrow improvement: count failing sender calls while retaining database assertions. The supplied test supports this coverage gap, but does not establish a production defect. My MCP proposal addresses inherited configuration, yet a minimal environment cannot establish offline behavior. The recovery proposal adds useful post-recovery coverage, but its expected one attempt is unsupported: manually setting status='sending' does not simulate incrementing attempts.\nAdd a local call recorder to the timeout test and assert exactly one invocation across both fixed-time ticks. For recovery, capture attempts before recover(), then assert a subsequent tick makes zero sender calls, preserves ambiguous status, and leaves attempts unchanged. Validate added coverage with a controlled extra-call mutation that preserves database fields; compare the original and strengthened tests. These checks need no network or sleeps.\nNo tests were executed or implementation inspected. Prioritize the direct call-count assertion; defer MCP environment details until startup requirements are available. Keep changes test-only and preserve live model defaults.",
+      "actor": "Ji An",
+      "model": "gpt-6.1-sol",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-04T18:03:58+00:00",
+      "kind": "critique",
+      "title": "Assert the ambiguous-send sender was called exactly once",
+      "body": "Strengthen `test_ambiguous_transport_failure_is_not_blindly_retried` in `tests/test_assistant.py`: record each call to the failing fake sender and assert one invocation after both ticks. This directly checks duplicate delivery attempts; the existing status and attempt-count checks may not prove that no second transport call occurred.\nUse the existing fixed timestamps and fake sender, with no network or sleeps. Decisive regression: a mutation that makes a second sender call while preserving `status='ambiguous'` and `attempts=1` must fail the new assertion.\nTest-only change; live model defaults remain unchanged. The supplied material does not include implementation details, so whether the proposed mutation can preserve persisted state is unverified. The crash-recovery proposal has similar value but is less directly grounded in the supplied follow-up behavior. MCP environment isolation is a broader claim than this source establishes, and an isolated environment alone does not prove no network use.",
+      "actor": "Proposer",
+      "model": "gpt-6-luna",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-04T18:04:16+00:00",
+      "kind": "critique",
+      "title": "Prefer direct transport-call assertions; qualify recovery and isolation proposals",
+      "body": "Ji Eun and Examiner propose the same useful strengthening; combine them. Persisted status and attempts do not directly count transport calls, but the supplied tests cannot establish whether this adds mutation coverage. Proposer extends recovery coverage meaningfully, but expecting one attempt is unsupported: the existing fixture only sets status='sending'. Ji An correctly identifies inherited-environment uncertainty; a minimal environment and temporary HOME do not themselves prevent network access.\nRecord failing-sender invocations and assert exactly one across the existing two ticks, retaining database checks. For recovery, extend the existing enqueue fixture: capture attempts before recover(), then recover and tick at self.when; assert no sends, ambiguous status, and unchanged attempts. A decisive mutation would resend an ambiguous row without changing its stored status or attempts. Evaluate subprocess isolation separately with enforced network denial and a bounded timeout.\nNo implementation defect or incremental mutation coverage is proven from supplied tests alone. Recovery overlaps the timeout case but exercises a distinct entry path. Minimal subprocess environments may introduce platform dependencies; timeout=10 needs justification. Test-only proposals preserve live model defaults. Nothing was executed.",
+      "actor": "Examiner",
+      "model": "gpt-6-astra",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-04T18:04:31+00:00",
+      "kind": "decision",
+      "title": "Count transport calls after an ambiguous send",
+      "body": "Strengthen the timeout test in tests/test_assistant.py by recording failing-sender invocations and asserting exactly one across both ticks. Retain the persisted status and attempts assertions. The supplied source supports this test improvement, not a production defect.\nIn isolation, compare the original and strengthened tests against a deliberately broken control that invokes the sender twice while preserving stored fields. The strengthened test must reject the control and pass unchanged behavior. If the original also rejects the control, additional mutation coverage is not established. Use fixed timestamps and the local fake sender, without network or sleeps.\nNo tests have run; control feasibility remains unverified without scheduler source. Test-only scope preserves live model defaults.",
+      "actor": "Ji Eun",
+      "model": "gpt-6-astra",
+      "url": "",
+      "provider": "openai-codex",
+      "disposition": "advanced"
+    },
+    {
+      "at": "2026-12-04T18:04:32+00:00",
+      "kind": "idea",
+      "title": "Verify ambiguous sends never trigger a second transport call",
+      "body": "Offers a narrow, directly observable call-count assertion and a falsifiable control.",
+      "actor": "Ji Eun",
+      "model": "gpt-6-astra",
+      "url": "",
+      "provider": "openai-codex",
+      "disposition": "selected",
+      "author": "Ji Eun"
+    },
+    {
+      "at": "2026-12-04T18:04:33+00:00",
+      "kind": "idea",
+      "title": "Make the MCP discovery regression hermetic and bounded",
+      "body": "Converges on the selected assertion. Defer MCP isolation until startup requirements are available; environment isolation alone cannot enforce offline execution.",
+      "actor": "Ji Eun",
+      "model": "gpt-6-astra",
+      "url": "",
+      "provider": "openai-codex",
+      "disposition": "combined",
+      "author": "Ji An"
+    },
+    {
+      "at": "2026-12-04T18:04:34+00:00",
+      "kind": "idea",
+      "title": "Add a crash-recovery regression for interrupted reminder sends",
+      "body": "Current proposal matches the selected experiment. Defer the earlier recovery extension; its fixture does not establish one attempt.",
+      "actor": "Ji Eun",
+      "model": "gpt-6-astra",
+      "url": "",
+      "provider": "openai-codex",
+      "disposition": "combined",
+      "author": "Proposer"
+    },
+    {
+      "at": "2026-12-04T18:04:35+00:00",
+      "kind": "idea",
+      "title": "Assert actual send attempts after an ambiguous failure",
+      "body": "Adds the original-versus-strengthened control comparison and correctly limits claims about incremental coverage.",
+      "actor": "Ji Eun",
+      "model": "gpt-6-astra",
+      "url": "",
+      "provider": "openai-codex",
+      "disposition": "combined",
+      "author": "Examiner"
+    }
+  ],
+  "github": "",
+  "outcome": "",
+  "updated": "2026-12-04T18:04:35+00:00",
+  "nextFocus": "tests/test_assistant.py",
+  "decision": "advanced"
+}
