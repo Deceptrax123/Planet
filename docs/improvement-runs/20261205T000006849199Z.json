@@ -2,10 +2,10 @@
   "id": "20261205T000006849199Z",
   "topic": "Reliable Codex app-server diagnostics",
   "started": "2026-12-05T00:00:06+00:00",
-  "state": "running",
+  "state": "complete",
   "base": "fffb922046e4d68a5f3b8e4d73ddb2a4fa7e553c",
   "target": "app/codex_rpc.py",
-  "verified": false,
+  "verified": true,
   "events": [
     {
       "at": "2026-12-05T00:00:06+00:00",
@@ -227,11 +227,75 @@
       "provider": "openai-codex",
       "disposition": "combined",
       "author": "Regression"
+    },
+    {
+      "at": "2026-12-05T00:03:25+00:00",
+      "kind": "github",
+      "title": "Debate recorded on Planet",
+      "body": "",
+      "actor": "Lab",
+      "model": "",
+      "url": "https://github.com/Deceptrax123/Planet/tree/improvement/20261205T000006849199Z",
+      "provider": ""
+    },
+    {
+      "at": "2026-12-05T00:04:19+00:00",
+      "kind": "check",
+      "title": "Baseline regression control",
+      "body": "The new test failed on the control.\nRan 72 tests in 3.102s",
+      "actor": "Lab",
+      "model": "",
+      "url": "",
+      "provider": ""
+    },
+    {
+      "at": "2026-12-05T00:04:36+00:00",
+      "kind": "candidate",
+      "title": "Preserve initialization errors while cleaning up app-server resources",
+      "body": "Isolated candidate c_08ecde8661ebf85de619ef19",
+      "actor": "critic",
+      "model": "gpt-6.1-sol",
+      "url": "https://github.com/Deceptrax123/Planet/commit/c657f1a315b1c15f542b25b2e0c83470f6438da2",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-05T00:04:37+00:00",
+      "kind": "check",
+      "title": "Candidate regression suite passed",
+      "body": "Ran 72 tests in 3.600s\n# tests 32\n# pass 32\n# fail 0\nMAINTENANCE_CHECKS_PASSED",
+      "actor": "Lab",
+      "model": "",
+      "url": "",
+      "provider": ""
+    },
+    {
+      "at": "2026-12-05T00:04:50+00:00",
+      "kind": "review",
+      "title": "Approved",
+      "body": "The candidate improves failed-constructor cleanup: it attempts child termination and reaping after selector or handshake failures while preserving the original exception. Nested finally blocks ensure later cleanup is attempted when earlier steps fail. Successful initialization and model defaults remain unchanged. The offline regression meaningfully covers acquisition failures, both handshake writes, cleanup exceptions, timeout escalation order, and the successful handshake. Its mocks verify cleanup calls, not actual OS process reaping; pipe closure remains outside this fix. Update the stale test docstring claiming it was not executed.",
+      "actor": "Ji An",
+      "model": "gpt-6.1-sol",
+      "url": "",
+      "provider": "openai-codex",
+      "verdict": "approve"
+    },
+    {
+      "at": "2026-12-05T00:05:04+00:00",
+      "kind": "review",
+      "title": "Approved",
+      "body": "The candidate improves constructor failure handling: it attempts selector cleanup and child termination/reaping while preserving the original exception. Nested finally blocks ensure later cleanup runs even when earlier steps fail. Successful initialization and live model defaults remain unchanged.\n\nThe deterministic, offline regression is meaningful: it covers four initialization failure stages, cleanup failures, timeout-driven kill/wait ordering, original exception identity, and the successful handshake. These assertions distinguish the candidate from the original behavior.\n\nLimits: mocks verify cleanup attempts, not actual OS resource release; pipe closure is not covered. Update the test docstring to reflect the reported execution.",
+      "actor": "Sol reviewer",
+      "model": "gpt-6.1-sol",
+      "url": "",
+      "provider": "openai-codex",
+      "verdict": "approve"
     }
   ],
-  "github": "",
-  "outcome": "",
-  "updated": "2026-12-05T00:03:19+00:00",
+  "github": "https://github.com/Deceptrax123/Planet/tree/improvement/20261205T000006849199Z",
+  "outcome": "The original failed the new regression, the candidate passed, and both reviewers approved.",
+  "updated": "2026-12-05T00:05:04+00:00",
   "nextFocus": "app/codex_rpc.py",
-  "decision": "advanced"
+  "decision": "advanced",
+  "publishedCommit": "30e6b9e5b5cb20c840dde9e6444e50e47df3e089",
+  "candidateCommit": "c657f1a315b1c15f542b25b2e0c83470f6438da2"
 }
