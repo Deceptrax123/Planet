@@ -2,7 +2,7 @@
   "id": "20261205T180004943010Z",
   "topic": "Improvement proposal for tests/test_whatsapp.py",
   "started": "2026-12-05T18:00:04+00:00",
-  "state": "running",
+  "state": "rejected",
   "base": "fffb922046e4d68a5f3b8e4d73ddb2a4fa7e553c",
   "target": "tests/test_whatsapp.py",
   "verified": false,
@@ -259,11 +259,86 @@
       "provider": "openai-codex",
       "disposition": "combined",
       "author": "Examiner"
+    },
+    {
+      "at": "2026-12-05T18:04:02+00:00",
+      "kind": "github",
+      "title": "Debate recorded on Planet",
+      "body": "",
+      "actor": "Lab",
+      "model": "",
+      "url": "https://github.com/Deceptrax123/Planet/tree/improvement/20261205T180004943010Z",
+      "provider": ""
+    },
+    {
+      "at": "2026-12-05T18:05:09+00:00",
+      "kind": "check",
+      "title": "Mutation control",
+      "body": "The new test failed on the control.\nRan 69 tests in 3.683s",
+      "actor": "Lab",
+      "model": "",
+      "url": "",
+      "provider": ""
+    },
+    {
+      "at": "2026-12-05T18:05:26+00:00",
+      "kind": "candidate",
+      "title": "Timeout-detail redaction: intentional failing control",
+      "body": "Isolated candidate c_f2acfd1ec8660df97eeb8d44",
+      "actor": "Test-gap critic",
+      "model": "gpt-6.1-sol",
+      "url": "https://github.com/Deceptrax123/Planet/commit/b4698d7ae6a3e02b3b8b535ac479062060243178",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-05T18:05:27+00:00",
+      "kind": "check",
+      "title": "Candidate regression suite passed",
+      "body": "Ran 69 tests in 4.276s\n# tests 32\n# pass 32\n# fail 0\nMAINTENANCE_CHECKS_PASSED",
+      "actor": "Lab",
+      "model": "",
+      "url": "",
+      "provider": ""
+    },
+    {
+      "at": "2026-12-05T18:05:43+00:00",
+      "kind": "review",
+      "title": "Requested changes",
+      "body": "The regression checks that the original timeout scenario excludes the injected detail, and it detects the supplied mutation. However, the mutation replaces WhatsApp.send with a fabricated exception; it demonstrates detection of a weakened test, not a production redaction defect. Prefer a direct test asserting that the real send method raises an unconfirmed RuntimeError without 'private response', then validate it against a production mutation that includes the underlying timeout detail. Keep network calls mocked.",
+      "actor": "Ji An",
+      "model": "gpt-6.1-sol",
+      "url": "",
+      "provider": "openai-codex",
+      "verdict": "request_changes"
+    },
+    {
+      "at": "2026-12-05T18:05:55+00:00",
+      "kind": "review",
+      "title": "Requested changes",
+      "body": "The regression adds a useful check: the timeout exception text must exclude the injected detail, which the existing test name promises but does not assert. However, the mutation replaces WhatsApp.send with a mock that explicitly leaks that detail. Its detection proves the assertion works, not that it catches a production redaction defect. Add the assertion directly to the existing timeout test and validate it against an intentional mutation in the production timeout handler that includes the underlying exception text. Keep urlopen mocked for deterministic, network-free execution.",
+      "actor": "Sol reviewer",
+      "model": "gpt-6.1-sol",
+      "url": "",
+      "provider": "openai-codex",
+      "verdict": "request_changes"
+    },
+    {
+      "at": "2026-12-05T18:05:56+00:00",
+      "kind": "outcome",
+      "title": "Idea rejected",
+      "body": "A reviewer requested changes after the candidate passed its tests.",
+      "actor": "Lab",
+      "model": "",
+      "url": "",
+      "provider": "",
+      "disposition": "rejected"
     }
   ],
-  "github": "",
-  "outcome": "",
-  "updated": "2026-12-05T18:03:57+00:00",
+  "github": "https://github.com/Deceptrax123/Planet/tree/improvement/20261205T180004943010Z",
+  "outcome": "A reviewer requested changes after the candidate passed its tests.",
+  "updated": "2026-12-05T18:05:56+00:00",
   "nextFocus": "tests/test_whatsapp.py",
-  "decision": "advanced"
+  "decision": "advanced",
+  "publishedCommit": "f62bc45b9798621b6043045cefd282250eeca46b",
+  "candidateCommit": "b4698d7ae6a3e02b3b8b535ac479062060243178"
 }
