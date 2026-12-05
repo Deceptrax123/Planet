@@ -31,6 +31,8 @@ class WhatsApp:
             # Never adopt a different profile/account's bridge on this port.
             with urllib.request.urlopen(BASE+'/health', timeout=5) as response:
                 health = json.load(response)
+            if not isinstance(health, dict):
+                raise ValueError('Invalid WhatsApp health response')
             if health.get('status') != 'connected' or health.get('session') != SESSION:
                 raise ValueError('Expected WhatsApp session is unavailable')
         except (OSError, ValueError, KeyError, TypeError):
@@ -45,6 +47,8 @@ class WhatsApp:
         try:
             with urllib.request.urlopen(request, timeout=45) as response:
                 result = json.load(response)
+                if not isinstance(result, dict):
+                    raise ValueError('Invalid WhatsApp acknowledgement')
         except (OSError, ValueError):
             raise RuntimeError('WhatsApp send outcome unconfirmed; reconcile before retry') from None
         if not result.get('success') or not result.get('messageId'):
@@ -63,6 +67,8 @@ def status():
     try:
         with urllib.request.urlopen(BASE+'/health', timeout=2) as response:
             health = json.load(response)
+        if not isinstance(health, dict):
+            raise ValueError('Invalid WhatsApp health response')
         state = health.get('status','unavailable') if health.get('session') == SESSION else 'wrong_session'
     except (OSError, ValueError):
         state = 'disconnected'
