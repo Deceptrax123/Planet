@@ -2,10 +2,10 @@
   "id": "20261205T120005955986Z",
   "topic": "Reliable WhatsApp delivery",
   "started": "2026-12-05T12:00:05+00:00",
-  "state": "running",
+  "state": "complete",
   "base": "fffb922046e4d68a5f3b8e4d73ddb2a4fa7e553c",
   "target": "app/whatsapp_delivery.py",
-  "verified": false,
+  "verified": true,
   "events": [
     {
       "at": "2026-12-05T12:00:05+00:00",
@@ -227,11 +227,75 @@
       "provider": "openai-codex",
       "disposition": "combined",
       "author": "Regression"
+    },
+    {
+      "at": "2026-12-05T12:04:04+00:00",
+      "kind": "github",
+      "title": "Debate recorded on Planet",
+      "body": "",
+      "actor": "Lab",
+      "model": "",
+      "url": "https://github.com/Deceptrax123/Planet/tree/improvement/20261205T120005955986Z",
+      "provider": ""
+    },
+    {
+      "at": "2026-12-05T12:04:50+00:00",
+      "kind": "check",
+      "title": "Baseline regression control",
+      "body": "The new test failed on the control.\nRan 73 tests in 3.497s",
+      "actor": "Lab",
+      "model": "",
+      "url": "",
+      "provider": ""
+    },
+    {
+      "at": "2026-12-05T12:05:08+00:00",
+      "kind": "candidate",
+      "title": "Validate WhatsApp JSON response shapes while preserving send uncertainty",
+      "body": "Isolated candidate c_757e35789050577e4b0cf911",
+      "actor": "critic",
+      "model": "gpt-6.1-sol",
+      "url": "https://github.com/Deceptrax123/Planet/commit/7ca00eadb652f20bf9a64a643666ba91fc374da5",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-05T12:05:10+00:00",
+      "kind": "check",
+      "title": "Candidate regression suite passed",
+      "body": "Ran 73 tests in 3.007s\n# tests 32\n# pass 32\n# fail 0\nMAINTENANCE_CHECKS_PASSED",
+      "actor": "Lab",
+      "model": "",
+      "url": "",
+      "provider": ""
+    },
+    {
+      "at": "2026-12-05T12:05:20+00:00",
+      "kind": "review",
+      "title": "Approved",
+      "body": "The change correctly converts non-object JSON responses from uncaught AttributeError into the intended outcomes: retryable unavailability before sending, reconciliation required after POST, and disconnected monitor status. The deterministic, network-free regression meaningfully checks these distinctions, verifies zero or exactly one POST, and preserves successful delivery behavior. Approval is based on the supplied code and reported test results; no tools were run.",
+      "actor": "Ji An",
+      "model": "gpt-6.1-sol",
+      "url": "",
+      "provider": "openai-codex",
+      "verdict": "approve"
+    },
+    {
+      "at": "2026-12-05T12:05:33+00:00",
+      "kind": "review",
+      "title": "Approved",
+      "body": "The guards replace uncaught AttributeError failures on non-object JSON with the intended outcomes: retryable unavailability before sending, disconnected status, and reconciliation-required failure after POST. The deterministic, network-free regression meaningfully checks these distinctions, verifies zero POSTs for malformed health and exactly one for malformed acknowledgements, and preserves valid delivery and transport-error behavior. Approval is based on the supplied code and reported test results; tests were not independently executed.",
+      "actor": "Sol reviewer",
+      "model": "gpt-6.1-sol",
+      "url": "",
+      "provider": "openai-codex",
+      "verdict": "approve"
     }
   ],
-  "github": "",
-  "outcome": "",
-  "updated": "2026-12-05T12:03:59+00:00",
+  "github": "https://github.com/Deceptrax123/Planet/tree/improvement/20261205T120005955986Z",
+  "outcome": "The original failed the new regression, the candidate passed, and both reviewers approved.",
+  "updated": "2026-12-05T12:05:33+00:00",
   "nextFocus": "tests/test_whatsapp.py",
-  "decision": "advanced"
+  "decision": "advanced",
+  "publishedCommit": "d8ab31e506c1f23b6cde7129e62d6b5e59572793",
+  "candidateCommit": "7ca00eadb652f20bf9a64a643666ba91fc374da5"
 }
