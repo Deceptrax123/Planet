@@ -2,10 +2,10 @@
   "id": "20261206T000006236944Z",
   "topic": "Reliable Codex app-server diagnostics",
   "started": "2026-12-06T00:00:06+00:00",
-  "state": "running",
+  "state": "complete",
   "base": "fffb922046e4d68a5f3b8e4d73ddb2a4fa7e553c",
   "target": "app/codex_rpc.py",
-  "verified": false,
+  "verified": true,
   "events": [
     {
       "at": "2026-12-06T00:00:06+00:00",
@@ -195,11 +195,75 @@
       "provider": "openai-codex",
       "disposition": "deferred",
       "author": "regression"
+    },
+    {
+      "at": "2026-12-06T00:03:09+00:00",
+      "kind": "github",
+      "title": "Debate recorded on Planet",
+      "body": "",
+      "actor": "Lab",
+      "model": "",
+      "url": "https://github.com/Deceptrax123/Planet/tree/improvement/20261206T000006236944Z",
+      "provider": ""
+    },
+    {
+      "at": "2026-12-06T00:04:04+00:00",
+      "kind": "check",
+      "title": "Baseline regression control",
+      "body": "The new test failed on the control.\nRan 75 tests in 3.611s",
+      "actor": "Lab",
+      "model": "",
+      "url": "",
+      "provider": ""
+    },
+    {
+      "at": "2026-12-06T00:04:24+00:00",
+      "kind": "candidate",
+      "title": "Clean up failed handshakes while preserving the original exception",
+      "body": "Isolated candidate c_c2fd7b3a903643b61530972b",
+      "actor": "critic",
+      "model": "gpt-6.1-sol",
+      "url": "https://github.com/Deceptrax123/Planet/commit/8dca9552b0b6950d5492ec97d25f00c8bc003756",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-06T00:04:25+00:00",
+      "kind": "check",
+      "title": "Candidate regression suite passed",
+      "body": "Ran 75 tests in 3.506s\n# tests 32\n# pass 32\n# fail 0\nMAINTENANCE_CHECKS_PASSED",
+      "actor": "Lab",
+      "model": "",
+      "url": "",
+      "provider": ""
+    },
+    {
+      "at": "2026-12-06T00:04:38+00:00",
+      "kind": "review",
+      "title": "Approved",
+      "body": "The change improves failed-handshake cleanup while preserving the original exception and successful initialization behavior. The deterministic, offline regression meaningfully covers timeout, RPC error, initialized-send failure, cleanup errors, and kill escalation; failure-path cleanup assertions would fail against the original code. Critic pass: cleanup remains best-effort if terminate() fails, and selector creation/registration failures remain outside the guard. These are existing limitations, not regressions. Approval is scoped to handshake cleanup; the tests verify mocked cleanup calls, not actual OS resource release.",
+      "actor": "Ji An",
+      "model": "gpt-6.1-sol",
+      "url": "",
+      "provider": "openai-codex",
+      "verdict": "approve"
+    },
+    {
+      "at": "2026-12-06T00:04:50+00:00",
+      "kind": "review",
+      "title": "Approved",
+      "body": "The change improves failed-handshake cleanup while preserving the original exception. The finally block also ensures selector-close failures do not prevent process termination. The deterministic, offline regressions meaningfully cover initialization errors, notification-send failure, cleanup failures, timeout escalation, and successful initialization. Limits: mocks verify cleanup calls rather than actual process reaping; failures during selector creation/registration and explicit pipe closure remain outside this change. These do not block this focused improvement.",
+      "actor": "Sol reviewer",
+      "model": "gpt-6.1-sol",
+      "url": "",
+      "provider": "openai-codex",
+      "verdict": "approve"
     }
   ],
-  "github": "",
-  "outcome": "",
-  "updated": "2026-12-06T00:03:03+00:00",
+  "github": "https://github.com/Deceptrax123/Planet/tree/improvement/20261206T000006236944Z",
+  "outcome": "The original failed the new regression, the candidate passed, and both reviewers approved.",
+  "updated": "2026-12-06T00:04:50+00:00",
   "nextFocus": "app/codex_rpc.py",
-  "decision": "advanced"
+  "decision": "advanced",
+  "publishedCommit": "d7f310d55324413ddd4cd8629cc1e2a7d4ccded0",
+  "candidateCommit": "8dca9552b0b6950d5492ec97d25f00c8bc003756"
 }
