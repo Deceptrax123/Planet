@@ -16,8 +16,15 @@ class CodexRPC:
         self.buffer = b""
         self.sequence = 0
         self.notifications = []
-        self.call("initialize", {"clientInfo": {"name": "personal-assistant-monitor", "version": "1.0.0"}, "capabilities": {"experimentalApi": True}})
-        self.send({"method": "initialized", "params": {}})
+        try:
+            self.call("initialize", {"clientInfo": {"name": "personal-assistant-monitor", "version": "1.0.0"}, "capabilities": {"experimentalApi": True}})
+            self.send({"method": "initialized", "params": {}})
+        except BaseException:
+            try:
+                self.close()
+            except BaseException:
+                pass
+            raise
 
     def send(self, message):
         self.process.stdin.write(json.dumps(message).encode() + b"\n")
@@ -52,10 +59,12 @@ class CodexRPC:
         raise TimeoutError("Codex app-server RPC timed out")
 
     def close(self):
-        self.selector.close()
-        self.process.terminate()
         try:
-            self.process.wait(timeout=10)
-        except subprocess.TimeoutExpired:
-            self.process.kill()
-            self.process.wait()
+            self.selector.close()
+        finally:
+            self.process.terminate()
+            try:
+                self.process.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                self.process.kill()
+                self.process.wait()
