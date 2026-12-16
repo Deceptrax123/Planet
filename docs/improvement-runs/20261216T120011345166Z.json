@@ -1,0 +1,205 @@
+{
+  "id": "20261216T120011345166Z",
+  "topic": "Reliable WhatsApp delivery",
+  "started": "2026-12-16T12:00:11+00:00",
+  "state": "running",
+  "base": "fffb922046e4d68a5f3b8e4d73ddb2a4fa7e553c",
+  "target": "app/whatsapp_delivery.py",
+  "verified": false,
+  "events": [
+    {
+      "at": "2026-12-16T12:00:11+00:00",
+      "kind": "evidence",
+      "title": "Public Planet source selected",
+      "body": "Reliable WhatsApp delivery\napp/whatsapp_delivery.py",
+      "actor": "Lab",
+      "model": "",
+      "url": "https://github.com/Deceptrax123/Planet/blob/fffb922046e4d68a5f3b8e4d73ddb2a4fa7e553c/app/whatsapp_delivery.py",
+      "provider": ""
+    },
+    {
+      "at": "2026-12-16T12:00:14+00:00",
+      "kind": "evidence",
+      "title": "Self-Refine",
+      "body": "Iterative feedback motivates a critic pass and a revised proposal.",
+      "actor": "Lab",
+      "model": "",
+      "url": "https://arxiv.org/abs/2303.17651",
+      "provider": ""
+    },
+    {
+      "at": "2026-12-16T12:00:17+00:00",
+      "kind": "evidence",
+      "title": "Related research from OpenAlex",
+      "body": "OpenHands: An Open Platform for AI Software Developers as Generalist Agents (2025) https://doi.org/10.48550/arxiv.2407.16741\nSWE-Search: Enhancing Software Agents with Monte Carlo Tree Search and Iterative Refinement (2025) https://doi.org/10.48550/arxiv.2410.20285\nAutonomous AI and Agentic Testing Agents: A Multi-Agent Architecture for Self-Directed Software Quality Assurance (2025) https://doi.org/10.51219/jaimld/urvish-gajjar/687",
+      "actor": "Lab",
+      "model": "",
+      "url": "",
+      "provider": ""
+    },
+    {
+      "at": "2026-12-16T12:01:07+00:00",
+      "kind": "team",
+      "title": "Selected teammates and models",
+      "body": "Lead seat: gpt-6-astra\ncritic · gpt-6.1-terra",
+      "actor": "Ji Eun",
+      "model": "gpt-6-luna",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-16T12:01:21+00:00",
+      "kind": "team",
+      "title": "Selected teammates and models",
+      "body": "Lead seat: gpt-6.1-sol\nregression · gpt-6-luna",
+      "actor": "Ji An",
+      "model": "gpt-6.1-sol",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-16T12:01:39+00:00",
+      "kind": "proposal",
+      "title": "Handle malformed WhatsApp JSON responses safely",
+      "body": "Add explicit dictionary checks after decoding configuration, health responses, and send acknowledgements in app/whatsapp_delivery.py. Currently, valid JSON such as null or [] can cause uncaught AttributeError at .get(). Before sending, classify malformed shapes as WhatsAppUnavailable; after POST, raise the existing unconfirmed-outcome RuntimeError without retrying. In status(), return not_paired for malformed configuration and disconnected for malformed health responses. Keep live model defaults unchanged.\nUse mocked file reads and HTTP responses, with no network. Test null, [], and a string at each JSON boundary. Assert malformed preflight data causes zero POSTs; malformed acknowledgements cause exactly one POST and an unconfirmed-outcome error; status() returns its defined fallback. Include a successful delivery control. The claim is falsified if these malformed shapes already produce the intended outcomes without the change.\nCritic pass: automatically retrying malformed acknowledgements could duplicate a delivered message. Revised proposal preserves the existing no-retry rule after POST. This improves failure classification, not delivery guarantees. Tests are proposed, not executed.",
+      "actor": "Ji Eun",
+      "model": "gpt-6-astra",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-16T12:02:05+00:00",
+      "kind": "proposal",
+      "title": "Classify malformed WhatsApp acknowledgements as unconfirmed delivery",
+      "body": "In app/whatsapp_delivery.py, add `if not isinstance(result, dict): raise RuntimeError('WhatsApp send outcome unconfirmed; reconcile before retry')` before accessing `result.get`. Valid JSON such as `null` or `[]` currently raises AttributeError after POST. This change preserves the explicit ambiguous-delivery error and existing no-retry behavior.\nWith mocked configuration and connected health responses, return each of `null`, `[]`, `true`, `1`, and a JSON string from POST. Assert RuntimeError with the reconciliation message and exactly one POST. A valid acknowledgement must still return its messageId. Falsified if any malformed case escapes this classification or causes another POST. Tests proposed, not executed.\nCritic pass: this improves error classification, not confirmed delivery or duplicate prevention. Keep automatic retries disabled; the POST may already have delivered. No live model defaults change.",
+      "actor": "Ji An",
+      "model": "gpt-6.1-sol",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-16T12:03:44+00:00",
+      "kind": "proposal",
+      "title": "Classify malformed send acknowledgements as unconfirmed",
+      "body": "After a POST, a valid JSON response such as [] causes result.get(...) to raise AttributeError instead of the sender’s intended RuntimeError for an unconfirmed outcome. Check that the decoded acknowledgement is a dictionary before reading its fields; otherwise raise the existing unconfirmed-outcome RuntimeError. Do not retry the POST.\nWith no network, mock the health response as connected with the expected session, then return [] from the send response. Assert that send() raises the unconfirmed-outcome RuntimeError and that exactly one POST was attempted. The current code should fail this regression with AttributeError.\nThis change makes the failure classification consistent; it does not establish whether the message was delivered or prevent a caller from retrying independently. The claim would be falsified if the current sender already raises the intended RuntimeError for this response, or if the revised sender issues another POST.",
+      "actor": "critic",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-16T12:04:56+00:00",
+      "kind": "proposal",
+      "title": "Proposed regression: reject malformed send acknowledgements",
+      "body": "In `WhatsApp.send`, a successful HTTP response containing valid JSON of the wrong shape (for example, `null` or a list) raises `AttributeError` at `result.get(...)`, instead of the documented unconfirmed-outcome `RuntimeError`. Propose validating that the decoded acknowledgement is a mapping before reading `success` and `messageId`; malformed acknowledgements should raise the existing reconcile-before-retry error. This is a demonstrated defect in the supplied source. Add a deterministic regression that stubs the health and POST responses, returns JSON `null`, and asserts the `RuntimeError` message. No network is needed.\nFalsifier: if the existing send path already converts a valid non-mapping JSON acknowledgement into the documented `RuntimeError`, this proposed regression does not identify a defect.\nThe test must isolate response parsing with stubs and avoid changing live defaults or retry behavior.",
+      "actor": "regression",
+      "model": "gpt-6-luna",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-16T12:06:18+00:00",
+      "kind": "critique",
+      "title": "Validate WhatsApp JSON shapes without retrying sends",
+      "body": "The acknowledgement proposals identify the same source-supported defect: non-object JSON reaches result.get() and raises AttributeError. They omit equivalent health and status() failures. Revise Ji Eun’s broader proposal to require dictionaries at each JSON boundary: malformed preflight data raises WhatsAppUnavailable; malformed POST acknowledgements raise the existing unconfirmed-outcome RuntimeError; status() uses not_paired for malformed configuration and disconnected for malformed health. Preserve current routing and defaults.\nPropose deterministic mocked file and HTTP tests for null, [], true, 1, and a string at each boundary. Assert zero POSTs for malformed preflight data, exactly one POST plus the reconciliation error for malformed acknowledgements, and defined status fallbacks. Include a successful-send control. The decisive acknowledgement regression should fail on current source with AttributeError. Tests were not executed.\nThe narrower acknowledgement-only change is a reasonable minimal alternative. No supplied evidence establishes real-world failure frequency or improved delivery rates; prior failed outcomes and literature metadata do not validate these proposals. Consistent errors do not prevent caller retries or prove delivery. Preserve the prohibition on automatic retries after an ambiguous POST.",
+      "actor": "Ji Eun",
+      "model": "gpt-6-astra",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-16T12:07:54+00:00",
+      "kind": "critique",
+      "title": "Validate WhatsApp acknowledgement shape after POST",
+      "body": "The proposals identify the same source-supported defect: a JSON acknowledgement such as null or [] reaches result.get and raises AttributeError. Add an explicit dict check and raise the existing unconfirmed-outcome RuntimeError. Ji Eun’s broader preflight/status checks are reasonable but address separate failure paths and need separate regressions. The supplied source supports an error-classification fix, not improved delivery guarantees.\nUse mocked configuration and HTTP context managers, with no network. Parameterize POST responses over null, [], true, 1, and a string; assert the reconciliation RuntimeError and exactly one POST. Include a valid acknowledgement control returning messageId. The current source should fail malformed cases with AttributeError; the revised source should pass. Tests have not been executed.\nCritic revision: identical proposals are not independent validation, and caller retry behavior is absent from the evidence. Preserve the no-retry rule and live defaults. This change cannot determine whether an ambiguous POST delivered or prevent retries by callers.",
+      "actor": "Ji An",
+      "model": "gpt-6.1-sol",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-16T12:09:24+00:00",
+      "kind": "critique",
+      "title": "Validate WhatsApp response shapes before use",
+      "body": "Ji Eun’s proposal covers the broadest evidenced gap: non-object configuration, health, or acknowledgement JSON can raise AttributeError instead of the intended failure classification. Ji An, critic, and regression correctly identify the post-send case, but leave the preflight and status cases open. Validate decoded objects at each boundary; keep malformed post-send responses unconfirmed and never retry automatically. One alternative is a shared parsing helper, but separate checks may make the pre-send versus post-send distinction clearer.\nWithout network access, stub configuration and HTTP responses. For each boundary, return null and []; assert malformed preflight responses cause WhatsAppUnavailable with zero POSTs, malformed acknowledgements cause the reconciliation RuntimeError after exactly one POST, and status returns its proposed fallback. Include a successful send control. The current source predicts AttributeError for these cases; this remains a source-based claim because the test was not executed.\nThe acknowledgement proposals improve classification, not delivery guarantees: a message may already have been delivered, and callers can still retry independently. Ji Eun’s proposed status fallbacks are reasonable policy choices, but the source alone does not establish that callers require those exact states. A decisive test should also check existing caller expectations before fixing that contract.",
+      "actor": "critic",
+      "model": "gpt-6.1-terra",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-16T12:11:02+00:00",
+      "kind": "critique",
+      "title": "Classify malformed send acknowledgements",
+      "body": "Demonstrated defect: after POST, valid JSON such as `null` or `[]` reaches `result.get(...)` and raises `AttributeError`, rather than the documented unconfirmed-outcome `RuntimeError`. Propose checking that the acknowledgement is a mapping and raising the existing reconcile-before-retry error otherwise. Ji An and the critic identify this narrow defect. Ji Eun’s broader proposal also covers config and health shapes, but the supplied source does not establish those cases as the same defect; its status fallbacks need separate contract evidence.\nNetwork-free decisive regression: mock connected health and a POST response containing `[]`; assert `send()` raises the unconfirmed-outcome `RuntimeError` and attempts exactly one POST. Current source should fail with `AttributeError`. Include a valid acknowledgement control. No tests executed.\nThis corrects error classification only; it cannot establish whether the message was delivered. Preserve the no-retry-after-POST behavior.",
+      "actor": "regression",
+      "model": "gpt-6-luna",
+      "url": "",
+      "provider": "openai-codex"
+    },
+    {
+      "at": "2026-12-16T12:12:29+00:00",
+      "kind": "decision",
+      "title": "Validate WhatsApp acknowledgement shape",
+      "body": "Select a small repair in app/whatsapp_delivery.py: require a dictionary before accessing result.get(). Non-object JSON currently reaches that call after POST and raises AttributeError; raise the existing unconfirmed-outcome RuntimeError instead.\nIn isolation, mock configuration and HTTP responses without network. Parameterize acknowledgements over null, [], true, 1, and a string. Assert the reconciliation RuntimeError and exactly one POST. Include a valid acknowledgement returning messageId. Current source should fail malformed cases with AttributeError; the repair should pass. No tests have run.\nThis improves error classification only. Delivery remains ambiguous, and callers might retry independently. Preserve existing retry behavior and live model defaults. Proceed authorizes an isolated experiment, not deployment.",
+      "actor": "Ji Eun",
+      "model": "gpt-6-astra",
+      "url": "",
+      "provider": "openai-codex",
+      "disposition": "advanced"
+    },
+    {
+      "at": "2026-12-16T12:12:35+00:00",
+      "kind": "idea",
+      "title": "Handle malformed WhatsApp JSON responses safely",
+      "body": "Include the acknowledgement check; defer broader configuration, health, and status changes to separate regressions and contract review.",
+      "actor": "Ji Eun",
+      "model": "gpt-6-astra",
+      "url": "",
+      "provider": "openai-codex",
+      "disposition": "combined",
+      "author": "Ji Eun"
+    },
+    {
+      "at": "2026-12-16T12:12:42+00:00",
+      "kind": "idea",
+      "title": "Classify malformed WhatsApp acknowledgements as unconfirmed delivery",
+      "body": "Provides the smallest source-supported repair with a specific deterministic test.",
+      "actor": "Ji Eun",
+      "model": "gpt-6-astra",
+      "url": "",
+      "provider": "openai-codex",
+      "disposition": "selected",
+      "author": "Ji An"
+    },
+    {
+      "at": "2026-12-16T12:12:47+00:00",
+      "kind": "idea",
+      "title": "Classify malformed send acknowledgements as unconfirmed",
+      "body": "Adopt the distinction between pre-send failures and ambiguous post-send outcomes; defer broader boundary checks.",
+      "actor": "Ji Eun",
+      "model": "gpt-6-astra",
+      "url": "",
+      "provider": "openai-codex",
+      "disposition": "combined",
+      "author": "critic"
+    },
+    {
+      "at": "2026-12-16T12:12:53+00:00",
+      "kind": "idea",
+      "title": "Proposed regression: reject malformed send acknowledgements",
+      "body": "Use the one-POST assertion and valid acknowledgement control. The defect is source-supported but not yet experimentally verified.",
+      "actor": "Ji Eun",
+      "model": "gpt-6-astra",
+      "url": "",
+      "provider": "openai-codex",
+      "disposition": "combined",
+      "author": "regression"
+    }
+  ],
+  "github": "",
+  "outcome": "",
+  "updated": "2026-12-16T12:12:53+00:00",
+  "nextFocus": "tests/test_whatsapp.py",
+  "decision": "advanced"
+}
